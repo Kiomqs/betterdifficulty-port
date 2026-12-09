@@ -90,6 +90,7 @@ public final class SmokeTest implements FabricClientGameTest {
          }
 
          server.runCommand("betterdifficulty bloodmoon force");
+         server.runCommand("gamerule advance_time true"); // the test world freezes time
          server.runCommand("time set 11990");
          context.waitTicks(60);
          server.runCommand("time set 18000");
