@@ -1,22 +1,10 @@
-show net.minecraft.world.entity.EntityType
-show net.minecraft.world.entity.EntityTypes
-show net.minecraft.world.entity.Entity
-show net.minecraft.world.entity.Mob
-show net.minecraft.world.entity.LivingEntity
-show net.minecraft.server.level.ServerPlayer
-show net.minecraft.server.level.ServerLevel
-show net.minecraft.world.level.Level
-show net.minecraft.world.item.Item
-show net.minecraft.world.level.block.entity.ChestBlockEntity
-show net.minecraft.world.entity.projectile.FireworkRocketEntity
-priv net.minecraft.world.DifficultyInstance
-priv net.minecraft.world.level.NaturalSpawner
-priv net.minecraft.world.level.ServerExplosion
-priv net.minecraft.client.renderer.fog.FogRenderer
-priv net.minecraft.client.renderer.fog.FogData
-priv net.minecraft.client.renderer.fog.environment.AtmosphericFogEnvironment
-priv net.minecraft.client.renderer.SkyRenderer
-priv net.minecraft.client.renderer.state.level.SkyRenderState
-priv net.minecraft.client.renderer.Lightmap
-priv net.minecraft.client.renderer.LightmapRenderStateExtractor
-priv net.minecraft.client.renderer.state.LightmapRenderState
+code net.minecraft.client.renderer.SkyRenderer renderMoon
+code net.minecraft.client.renderer.SkyRenderer drawCelestialBody
+show net.minecraft.util.Prediction
+code net.minecraft.world.entity.monster.Enderman teleport
+show net.minecraft.commands.arguments.StringArgument$Word
+show net.minecraft.world.level.biome.MobSpawnSettings
+show net.minecraft.world.level.biome.MobSpawnSettings$SpawnerData
+show net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents$Load
+find fabric.*(DataPack|DataPackContents)
+find net\.minecraft\.world\.entity\.SpawnPlacements$
