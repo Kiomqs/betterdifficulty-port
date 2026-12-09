@@ -2,6 +2,7 @@ package net.taczer.betterdifficulty.common.feature;
 
 import net.minecraft.world.level.Level;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.taczer.betterdifficulty.common.BetterDifficultyCommonBootstrap;
 
 public final class DeadlierExplosions {
@@ -12,8 +13,8 @@ public final class DeadlierExplosions {
    }
 
    public static DeadlierExplosions.Result apply(Level level, double x, double y, double z, float radius, boolean fire) {
-      if (!level.isClientSide() && BetterDifficultyCommonBootstrap.config().difficultyFeatures.isEnabled("deadlier_explosions")) {
-         float crd = level.getCurrentDifficultyAt(BlockPos.containing(x, y, z)).getSpecialMultiplier();
+      if (level instanceof ServerLevel serverLevel && BetterDifficultyCommonBootstrap.config().difficultyFeatures.isEnabled("deadlier_explosions")) {
+         float crd = serverLevel.getCurrentDifficultyAt(BlockPos.containing(x, y, z)).getSpecialMultiplier();
          return crd <= 0.0F ? null : new DeadlierExplosions.Result(scaledRadius(radius, crd), fire || level.getRandom().nextFloat() < 0.75F * crd);
       } else {
          return null;

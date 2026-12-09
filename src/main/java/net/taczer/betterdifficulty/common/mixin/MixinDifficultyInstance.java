@@ -1,7 +1,6 @@
 package net.taczer.betterdifficulty.common.mixin;
 
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.util.Mth;
 import net.taczer.betterdifficulty.common.BetterDifficultyCommonBootstrap;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,7 +18,7 @@ public abstract class MixinDifficultyInstance {
       float penalty = BetterDifficultyCommonBootstrap.config()
          .crdPenalty(BetterDifficultyCommonBootstrap.globalStage(), BetterDifficultyCommonBootstrap.bloodMoonActive());
       if (penalty != 0.0F) {
-         callback.setReturnValue(Mth.clamp(callback.getReturnValueF() + penalty, 0.0F, 1.0F));
+         callback.setReturnValue(Math.clamp(callback.getReturnValueF() + penalty, 0.0F, 1.0F));
       }
    }
 }

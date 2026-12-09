@@ -1,7 +1,6 @@
 package net.taczer.betterdifficulty.common.bloodmoon;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 
 public final class BloodMoonClientState {
    private static boolean networkActive;
@@ -17,7 +16,7 @@ public final class BloodMoonClientState {
 
    public static void applyFromServer(boolean active, float clientVisualScale, long scheduleStart, long scheduleEnd) {
       networkActive = active;
-      serverTintScale = Mth.clamp(clientVisualScale, 0.0F, 2.0F);
+      serverTintScale = Math.clamp(clientVisualScale, 0.0F, 2.0F);
       startTime = scheduleStart;
       endTime = scheduleEnd;
    }
@@ -31,7 +30,7 @@ public final class BloodMoonClientState {
          if (relative >= startTime && relative <= endTime) {
             double span = Math.max(1.0, (double)(endTime - startTime));
             double phase = (relative - startTime) * (Math.PI / span);
-            float pulse = Mth.clamp((float)Math.sin(phase), 0.0F, 1.0F);
+            float pulse = Math.clamp((float)Math.sin(phase), 0.0F, 1.0F);
             colorRatio = pulse * serverTintScale;
             skyRedAdd = colorRatio * 0.1F;
             fogRemove = colorRatio * 0.4F;

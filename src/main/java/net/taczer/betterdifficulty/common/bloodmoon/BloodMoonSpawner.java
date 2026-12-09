@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -14,7 +15,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -22,7 +22,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedList;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
@@ -82,8 +81,8 @@ public final class BloodMoonSpawner {
       RandomSource random,
       Consumer<String> warningSink
    ) {
-      int chunkX = player.chunkPosition().x + random.nextInt(9) - 4;
-      int chunkZ = player.chunkPosition().z + random.nextInt(9) - 4;
+      int chunkX = player.chunkPosition().x() + random.nextInt(9) - 4;
+      int chunkZ = player.chunkPosition().z() + random.nextInt(9) - 4;
       int x = (chunkX << 4) + random.nextInt(16);
       int z = (chunkZ << 4) + random.nextInt(16);
       int y = level.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -93,8 +92,7 @@ public final class BloodMoonSpawner {
       if (!isEligiblePosition(distanceSq, config.surfaceSpawnOnly, canSeeSky)) {
          return false;
       } else {
-         Holder<Biome> biome = level.getBiome(spawnPos);
-         WeightedList<SpawnerData> candidates = ((Biome)biome.value()).getMobSettings().getMobsToSpawn(MobCategory.MONSTER);
+         WeightedList<SpawnerData> candidates = level.environmentAttributes().getValue(EnvironmentAttributes.NATURAL_MOB_SPAWNS, spawnPos).getMobsToSpawn(MobCategory.MONSTER);
          Optional<SpawnerData> selected = selectSpawner(candidates, whitelist, blacklist, random);
          if (selected.isEmpty()) {
             return false;
