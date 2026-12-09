@@ -1,0 +1,6 @@
+show net.minecraft.util.Mth
+show net.minecraft.world.level.ChunkPos
+show net.minecraft.world.level.biome.Biome
+find net\.minecraft\.world\.attribute\.EnvironmentAttributes$
+code net.minecraft.world.level.NaturalSpawner mobsAt
+show net.minecraft.world.attribute.EnvironmentAttributes
