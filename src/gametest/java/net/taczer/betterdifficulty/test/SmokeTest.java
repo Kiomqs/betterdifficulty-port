@@ -51,7 +51,12 @@ public final class SmokeTest implements FabricClientGameTest {
             ServerPlayer player = minecraft.getPlayerList().getPlayers().get(0);
             ServerLevel level = player.level();
             for (TreasureBagType type : TreasureBagType.values()) {
-               check(!FabricTreasureBagLoots.generate(player, type).isEmpty(), "empty treasure bag " + type);
+               // Default entries have drop chances, so a single opening may legitimately be empty
+               boolean gotLoot = false;
+               for (int i = 0; i < 40; i++) {
+                  gotLoot |= !FabricTreasureBagLoots.generate(player, type).isEmpty();
+               }
+               check(gotLoot, "treasure bag never gives loot: " + type);
             }
 
             // Default Blood Moon special spawns must really equip the mobs
