@@ -9,12 +9,29 @@ jobs:
         with: { distribution: temurin, java-version: 25 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 9.8.0 }
-      - name: API query
-        if: hashFiles('port/query.txt') != ''
-        run: bash port/query.sh
       - name: Build
         run: gradle build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: betterdifficulty-26.4
           path: build/libs/*.jar
+
+  game-test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 9.8.0 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers
+      - run: xvfb-run -a -s "-screen 0 1280x720x24" gradle runClientGameTest --stacktrace
+        timeout-minutes: 15
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-test
+          path: |
+            build/run/clientGameTest/screenshots/
+            build/run/clientGameTest/logs/latest.log

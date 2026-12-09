@@ -28,3 +28,14 @@ tasks.register('printClasspath') {
     def cp = sourceSets.main.compileClasspath
     doLast { println 'CP=' + cp.asPath }
 }
+
+// Automated in-game check: boots a real client, joins a world and exercises the mod.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'betterdifficulty-test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = false
+    }
+}
