@@ -1,10 +1,5 @@
 name: build
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-permissions:
-  contents: write
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -40,10 +35,3 @@ jobs:
           path: |
             build/run/clientGameTest/screenshots/
             build/run/clientGameTest/logs/latest.log
-      - run: |
-          gradle -q build
-          mkdir /tmp/out
-          cp build/libs/*.jar build/run/clientGameTest/screenshots/*.png build/run/clientGameTest/logs/latest.log /tmp/out/
-          cd /tmp/out && git init -q -b ci-output && git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -qm output
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-output
