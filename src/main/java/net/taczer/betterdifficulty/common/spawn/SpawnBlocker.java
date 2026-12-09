@@ -18,7 +18,7 @@ public final class SpawnBlocker {
       } else {
          return !BetterDifficultyCommonBootstrap.config().difficultyFeatures.isEnabled("spawn_blocker")
             ? false
-            : mob.blockPosition().distSqr(level.getSharedSpawnPos()) <= 1024.0;
+            : mob.blockPosition().distSqr(level.getRespawnData().pos()) <= 1024.0;
       }
    }
 }

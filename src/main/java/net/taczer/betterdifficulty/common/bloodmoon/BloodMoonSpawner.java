@@ -1,5 +1,6 @@
 package net.taczer.betterdifficulty.common.bloodmoon;
 
+import net.minecraft.util.random.Weighted;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -15,12 +16,12 @@ import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
@@ -42,9 +43,9 @@ public final class BloodMoonSpawner {
       if (level != null && config != null) {
          if (level.getDifficulty() != Difficulty.PEACEFUL && level.dimension() == Level.OVERWORLD) {
             Consumer<String> sink = warningSink == null ? message -> {} : warningSink;
-            Set<ResourceLocation> whitelist = toResourceLocationSet(config.spawnWhitelist);
-            Set<ResourceLocation> blacklist = whitelist.isEmpty() ? toResourceLocationSet(config.spawnBlacklist) : Set.of();
-            RandomSource random = level.random;
+            Set<Identifier> whitelist = toResourceLocationSet(config.spawnWhitelist);
+            Set<Identifier> blacklist = whitelist.isEmpty() ? toResourceLocationSet(config.spawnBlacklist) : Set.of();
+            RandomSource random = level.getRandom();
             int cap = config.extraMonsterCap(MobCategory.MONSTER.getMaxInstancesPerChunk());
             if (cap > 0) {
                for (ServerPlayer player : level.players()) {
@@ -52,7 +53,7 @@ public final class BloodMoonSpawner {
                      int nearby = level.getEntitiesOfClass(
                            Entity.class,
                            player.getBoundingBox().inflate(Math.sqrt(4096.0)),
-                           entity -> entity.getTags().contains("bd_bloodmoon_spawned")
+                           entity -> entity.entityTags().contains("bd_bloodmoon_spawned")
                         )
                         .size();
 
@@ -76,8 +77,8 @@ public final class BloodMoonSpawner {
       ServerLevel level,
       ServerPlayer player,
       DifficultyConfig.BloodMoon config,
-      Set<ResourceLocation> whitelist,
-      Set<ResourceLocation> blacklist,
+      Set<Identifier> whitelist,
+      Set<Identifier> blacklist,
       RandomSource random,
       Consumer<String> warningSink
    ) {
@@ -93,24 +94,24 @@ public final class BloodMoonSpawner {
          return false;
       } else {
          Holder<Biome> biome = level.getBiome(spawnPos);
-         WeightedRandomList<SpawnerData> candidates = ((Biome)biome.value()).getMobSettings().getMobs(MobCategory.MONSTER);
+         WeightedList<SpawnerData> candidates = ((Biome)biome.value()).getMobSettings().getMobsToSpawn(MobCategory.MONSTER);
          Optional<SpawnerData> selected = selectSpawner(candidates, whitelist, blacklist, random);
          if (selected.isEmpty()) {
             return false;
          } else {
-            EntityType<?> entityType = selected.get().type;
-            if (!SpawnPlacements.checkSpawnRules(entityType, level, MobSpawnType.NATURAL, spawnPos, random)) {
+            EntityType<?> entityType = selected.get().type();
+            if (!SpawnPlacements.checkSpawnRules(entityType, level, EntitySpawnReason.NATURAL, spawnPos, random)) {
                return false;
             } else {
-               Entity entity = entityType.create(level);
+               Entity entity = entityType.create(level, EntitySpawnReason.NATURAL);
                if (entity == null) {
                   return false;
                } else {
-                  entity.moveTo(
+                  entity.snapTo(
                      spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F
                   );
                   if (entity instanceof Mob mob) {
-                     mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.NATURAL, null);
+                     mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), EntitySpawnReason.NATURAL, null);
                   }
 
                   entity.addTag("bd_bloodmoon_spawned");
@@ -129,19 +130,19 @@ public final class BloodMoonSpawner {
       return !(distanceSq < 576.0) && !(distanceSq > 4096.0) ? !surfaceSpawnOnly || canSeeSky : false;
    }
 
-   private static Optional<SpawnerData> selectSpawner(WeightedRandomList<SpawnerData> candidates, Set<ResourceLocation> whitelist, Set<ResourceLocation> blacklist, RandomSource random) {
-      List<SpawnerData> filtered = candidates.unwrap()
+   private static Optional<SpawnerData> selectSpawner(WeightedList<SpawnerData> candidates, Set<Identifier> whitelist, Set<Identifier> blacklist, RandomSource random) {
+      List<Weighted<SpawnerData>> filtered = candidates.unwrap()
          .stream()
-         .filter(candidate -> isAllowedEntityType(BuiltInRegistries.ENTITY_TYPE.getKey(candidate.type), whitelist, blacklist))
+         .filter(candidate -> isAllowedEntityType(BuiltInRegistries.ENTITY_TYPE.getKey(candidate.value().type()), whitelist, blacklist))
          .toList();
-      return filtered.isEmpty() ? Optional.empty() : WeightedRandomList.create(filtered).getRandom(random);
+      return filtered.isEmpty() ? Optional.empty() : WeightedList.of(filtered).getRandom(random);
    }
 
-   static boolean isAllowedEntityType(ResourceLocation entityType, List<String> whitelist, List<String> blacklist) {
+   static boolean isAllowedEntityType(Identifier entityType, List<String> whitelist, List<String> blacklist) {
       return isAllowedEntityType(entityType, toResourceLocationSet(whitelist), toResourceLocationSet(blacklist));
    }
 
-   static boolean isAllowedEntityType(ResourceLocation entityType, Set<ResourceLocation> whitelist, Set<ResourceLocation> blacklist) {
+   static boolean isAllowedEntityType(Identifier entityType, Set<Identifier> whitelist, Set<Identifier> blacklist) {
       if (entityType == null) {
          return false;
       } else {
@@ -149,14 +150,14 @@ public final class BloodMoonSpawner {
       }
    }
 
-   static Set<ResourceLocation> toResourceLocationSet(List<String> values) {
-      Set<ResourceLocation> parsed = new HashSet<>();
+   static Set<Identifier> toResourceLocationSet(List<String> values) {
+      Set<Identifier> parsed = new HashSet<>();
       if (values == null) {
          return parsed;
       } else {
          for (String value : values) {
             if (value != null && !value.isBlank()) {
-               ResourceLocation id = ResourceLocation.tryParse(value.trim());
+               Identifier id = Identifier.tryParse(value.trim());
                if (id != null) {
                   parsed.add(id);
                }

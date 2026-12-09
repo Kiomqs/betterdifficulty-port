@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin({ServerLevel.class})
 public abstract class MixinServerLevel {
    @Inject(
-      method = {"addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"},
+      method = "addFreshEntity",
       at = {@At("HEAD")}
    )
    private void betterdifficulty$markFresh(Entity entity, CallbackInfoReturnable<Boolean> callback) {

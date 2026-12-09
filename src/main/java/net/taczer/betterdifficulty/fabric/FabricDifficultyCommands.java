@@ -1,59 +1,40 @@
 package net.taczer.betterdifficulty.fabric;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.server.permissions.Permissions;
+import net.minecraft.server.permissions.PermissionCheck;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Locale;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.taczer.betterdifficulty.common.api.GameStage;
 import net.taczer.betterdifficulty.common.bloodmoon.BloodMoonAnnounce;
 
 public final class FabricDifficultyCommands {
-   private static final SimpleCommandExceptionType INVALID_STAGE = new SimpleCommandExceptionType(
-      Component.literal("Invalid stage. Use: normal, expert, master.")
-   );
-
    public static void register() {
-      CommandRegistrationCallback.EVENT
-         .register(
-            (CommandRegistrationCallback)(dispatcher, registryAccess, environment) -> dispatcher.register(
-               (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal(
-                                 "betterdifficulty"
-                              )
-                              .requires(source -> source.hasPermission(2)))
-                           .then(
-                              ((LiteralArgumentBuilder)Commands.literal("stage")
-                                    .then(Commands.literal("get").executes(context -> getStage((CommandSourceStack)context.getSource()))))
-                                 .then(
-                                    Commands.literal("set")
-                                       .then(
-                                          Commands.argument("value", StringArgumentType.word())
-                                             .suggests((context, builder) -> SharedSuggestionProvider.suggest(new String[]{"normal", "expert", "master"}, builder))
-                                             .executes(context -> setStage((CommandSourceStack)context.getSource(), StringArgumentType.getString(context, "value")))
-                                       )
-                                 )
-                           ))
-                        .then(
-                           ((LiteralArgumentBuilder)Commands.literal("bloodmoon")
-                                 .then(Commands.literal("force").executes(context -> forceBloodMoon((CommandSourceStack)context.getSource()))))
-                              .then(Commands.literal("stop").executes(context -> stopBloodMoon((CommandSourceStack)context.getSource())))
-                        ))
-                     .then(
-                        Commands.literal("config")
-                           .then(Commands.literal("reload").executes(context -> reloadDifficultyConfig((CommandSourceStack)context.getSource())))
-                     ))
-                  .then(
-                     Commands.literal("treasurebag")
-                        .then(Commands.literal("reload").executes(context -> reloadTreasureBags((CommandSourceStack)context.getSource())))
-                  )
-            )
+      CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+         LiteralArgumentBuilder<CommandSourceStack> set = Commands.literal("set");
+         for (String value : new String[]{"normal", "expert", "master"}) {
+            set.then(Commands.literal(value).executes(context -> setStage(context.getSource(), value)));
+         }
+
+         dispatcher.register(
+            Commands.literal("betterdifficulty")
+               .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+               .then(Commands.literal("stage")
+                  .then(Commands.literal("get").executes(context -> getStage(context.getSource())))
+                  .then(set))
+               .then(Commands.literal("bloodmoon")
+                  .then(Commands.literal("force").executes(context -> forceBloodMoon(context.getSource())))
+                  .then(Commands.literal("stop").executes(context -> stopBloodMoon(context.getSource()))))
+               .then(Commands.literal("config")
+                  .then(Commands.literal("reload").executes(context -> reloadDifficultyConfig(context.getSource()))))
+               .then(Commands.literal("treasurebag")
+                  .then(Commands.literal("reload").executes(context -> reloadTreasureBags(context.getSource()))))
          );
+      });
    }
 
    private static int getStage(CommandSourceStack source) {
@@ -62,8 +43,8 @@ public final class FabricDifficultyCommands {
       return 1;
    }
 
-   private static int setStage(CommandSourceStack source, String rawStage) throws CommandSyntaxException {
-      GameStage stage = parseStage(rawStage);
+   private static int setStage(CommandSourceStack source, String rawStage) {
+      GameStage stage = GameStage.valueOf(rawStage.toUpperCase(Locale.ROOT));
       FabricDifficultyRuntime.STAGE_SERVICE.setGlobalStage(stage);
       source.sendSuccess(() -> Component.literal("Global stage updated to: " + stage.name().toLowerCase(Locale.ROOT)), true);
       return 1;
@@ -126,17 +107,6 @@ public final class FabricDifficultyCommands {
          true
       );
       return 1;
-   }
-
-   private static GameStage parseStage(String rawStage) throws CommandSyntaxException {
-      String var1 = rawStage.toLowerCase(Locale.ROOT);
-
-      return switch (var1) {
-         case "normal" -> GameStage.NORMAL;
-         case "expert" -> GameStage.EXPERT;
-         case "master" -> GameStage.MASTER;
-         default -> throw INVALID_STAGE.create();
-      };
    }
 
    private FabricDifficultyCommands() {

@@ -1,5 +1,8 @@
 package net.taczer.betterdifficulty.common.bloodmoon;
 
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.util.ProblemReporter;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
 import java.util.Map;
@@ -12,7 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.taczer.betterdifficulty.common.config.DifficultyConfig;
@@ -30,14 +33,14 @@ public final class BloodMoonSpecialSpawns {
          if (level.dimension() == Level.OVERWORLD) {
             if (!bloodMoon.surfaceSpawnOnly || isSurfaceSpawn(level, entity.blockPosition())) {
                List<DifficultyConfig.SpecialSpawn> rules = bloodMoon.specialSpawns;
-               if (rules != null && !rules.isEmpty() && !entity.getTags().contains("bd_bloodmoon_special")) {
-                  ResourceLocation typeId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+               if (rules != null && !rules.isEmpty() && !entity.entityTags().contains("bd_bloodmoon_special")) {
+                  Identifier typeId = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
                   boolean applied = false;
 
                   for (DifficultyConfig.SpecialSpawn rule : rules) {
                      if (rule.entityType != null && !rule.entityType.isBlank()) {
-                        ResourceLocation ruleId = ResourceLocation.tryParse(rule.entityType.trim());
-                        if (ruleId != null && ruleId.equals(typeId) && !(rule.chance <= 0.0F) && !(level.random.nextFloat() > rule.chance)) {
+                        Identifier ruleId = Identifier.tryParse(rule.entityType.trim());
+                        if (ruleId != null && ruleId.equals(typeId) && !(rule.chance <= 0.0F) && !(level.getRandom().nextFloat() > rule.chance)) {
                            BloodMoonSpecialSpawns.ParsedTag parsedTag = getParsedTag(rule.nbtTag);
                            if (!parsedTag.valid()) {
                               warnInvalidTagOnce(typeId, parsedTag, warningSink);
@@ -66,14 +69,11 @@ public final class BloodMoonSpecialSpawns {
          return false;
       } else {
          try {
-            CompoundTag merged = new CompoundTag();
-            entity.saveWithoutId(merged);
-
-            for (String key : additions.getAllKeys()) {
-               merged.put(key, additions.get(key).copy());
-            }
-
-            entity.load(merged);
+            TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, entity.registryAccess());
+            entity.saveWithoutId(output);
+            CompoundTag merged = output.buildResult();
+            LegacyEntityNbt.merge(merged, additions);
+            entity.load(TagValueInput.create(ProblemReporter.DISCARDING, entity.registryAccess(), merged));
             return true;
          } catch (RuntimeException var6) {
             warningSink.accept(
@@ -93,7 +93,7 @@ public final class BloodMoonSpecialSpawns {
 
    private static BloodMoonSpecialSpawns.ParsedTag parseTag(String snbt) {
       try {
-         Tag parsed = TagParser.parseTag(snbt);
+         Tag parsed = TagParser.parseCompoundFully(snbt);
          return parsed instanceof CompoundTag compoundTag
             ? BloodMoonSpecialSpawns.ParsedTag.valid(compoundTag)
             : BloodMoonSpecialSpawns.ParsedTag.invalid("nbtTag must be a compound tag");
@@ -106,7 +106,7 @@ public final class BloodMoonSpecialSpawns {
       return snbt == null ? "" : snbt.trim();
    }
 
-   private static void warnInvalidTagOnce(ResourceLocation entityType, BloodMoonSpecialSpawns.ParsedTag parsedTag, Consumer<String> warningSink) {
+   private static void warnInvalidTagOnce(Identifier entityType, BloodMoonSpecialSpawns.ParsedTag parsedTag, Consumer<String> warningSink) {
       String key = entityType + "|" + parsedTag.errorMessage();
       if (WARNED_INVALID_TAGS.add(key)) {
          warningSink.accept("Blood Moon specialSpawns: invalid nbtTag for " + entityType + ": " + parsedTag.errorMessage());

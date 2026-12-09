@@ -14,8 +14,8 @@ public final class FabricNetworking {
    public static void init() {
       if (!initialized) {
          initialized = true;
-         PayloadTypeRegistry.playS2C().register(FabricTreasureProgressSyncPayload.TYPE, FabricTreasureProgressSyncPayload.STREAM_CODEC);
-         PayloadTypeRegistry.playS2C().register(FabricBloodMoonPayload.TYPE, FabricBloodMoonPayload.STREAM_CODEC);
+         PayloadTypeRegistry.clientboundPlay().register(FabricTreasureProgressSyncPayload.TYPE, FabricTreasureProgressSyncPayload.STREAM_CODEC);
+         PayloadTypeRegistry.clientboundPlay().register(FabricBloodMoonPayload.TYPE, FabricBloodMoonPayload.STREAM_CODEC);
       }
    }
 

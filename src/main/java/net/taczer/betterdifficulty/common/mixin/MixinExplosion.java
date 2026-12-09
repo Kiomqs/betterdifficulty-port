@@ -1,18 +1,19 @@
 package net.taczer.betterdifficulty.common.mixin;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Explosion;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.Explosion.BlockInteraction;
+import net.minecraft.world.level.ServerExplosion;
+import net.minecraft.world.phys.Vec3;
 import net.taczer.betterdifficulty.common.feature.DeadlierExplosions;
 import org.spongepowered.asm.mixin.Final;
-import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin({Explosion.class})
+@Mixin(ServerExplosion.class)
 public abstract class MixinExplosion {
    @Shadow
    @Final
@@ -24,28 +25,19 @@ public abstract class MixinExplosion {
    private boolean fire;
    @Shadow
    @Final
-   private BlockInteraction blockInteraction;
+   private Explosion.BlockInteraction blockInteraction;
    @Shadow
    @Final
-   private Level level;
+   private ServerLevel level;
    @Shadow
    @Final
-   private double x;
-   @Shadow
-   @Final
-   private double y;
-   @Shadow
-   @Final
-   private double z;
+   private Vec3 center;
 
-   @Inject(
-      method = {"explode()V"},
-      at = {@At("HEAD")}
-   )
-   private void betterdifficulty$deadlierExplosions(CallbackInfo callback) {
-      if (this.blockInteraction != BlockInteraction.TRIGGER_BLOCK) {
+   @Inject(method = "explode", at = @At("HEAD"))
+   private void betterdifficulty$deadlierExplosions(CallbackInfoReturnable<Integer> callback) {
+      if (this.blockInteraction != Explosion.BlockInteraction.KEEP) {
          DeadlierExplosions.Result result = DeadlierExplosions.apply(
-            this.level, this.x, this.y, this.z, this.radius, this.fire
+            this.level, this.center.x, this.center.y, this.center.z, this.radius, this.fire
          );
          if (result != null) {
             this.radius = result.radius();

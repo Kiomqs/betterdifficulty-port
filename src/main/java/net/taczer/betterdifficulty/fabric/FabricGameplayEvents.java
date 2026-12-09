@@ -1,6 +1,8 @@
 package net.taczer.betterdifficulty.fabric;
 
-import it.unimi.dsi.fastutil.objects.ObjectListIterator;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -8,16 +10,13 @@ import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents.AfterPlayerChange;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents.AfterPlayerChange;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SyncDataPackContents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.Join;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -29,13 +28,13 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.animal.Rabbit;
+import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.Drowned;
-import net.minecraft.world.entity.monster.Evoker;
+import net.minecraft.world.entity.monster.zombie.Drowned;
+import net.minecraft.world.entity.monster.illager.Evoker;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.Pillager;
+import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -48,7 +47,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -64,7 +63,7 @@ import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
-import net.minecraft.world.entity.animal.Rabbit.Variant;
+import net.minecraft.world.entity.animal.rabbit.Rabbit.Variant;
 import net.minecraft.world.entity.player.Player.BedSleepingProblem;
 import net.minecraft.world.level.storage.loot.LootParams.Builder;
 import net.minecraft.server.MinecraftServer;
@@ -88,41 +87,35 @@ public final class FabricGameplayEvents {
    private static final long LIGHTNING_SOUND_COOLDOWN_TICKS = 200L;
    private static final float MOD_LIGHTNING_MAX_SOUND_DISTANCE_BLOCKS = 200.0F;
    private static final float MOD_LIGHTNING_SOUND_VOLUME = 12.5F;
-   private static final ResourceLocation SPAWN_HEALTH_BOOST = BetterDifficultyFabricEntrypoint.id("spawn_health_boost");
-   private static final ResourceLocation SPAWN_DAMAGE_BOOST = BetterDifficultyFabricEntrypoint.id("spawn_damage_boost");
-   private static final ResourceLocation SPAWN_SPEED_BOOST = BetterDifficultyFabricEntrypoint.id("spawn_speed_boost");
+   private static final Identifier SPAWN_HEALTH_BOOST = BetterDifficultyFabricEntrypoint.id("spawn_health_boost");
+   private static final Identifier SPAWN_DAMAGE_BOOST = BetterDifficultyFabricEntrypoint.id("spawn_damage_boost");
+   private static final Identifier SPAWN_SPEED_BOOST = BetterDifficultyFabricEntrypoint.id("spawn_speed_boost");
    private static final String TAG_GROUP_SPAWNED = "bd_group_spawned";
    private static final String TAG_RATE_SPAWNED = "bd_rate_spawned";
    private static final String TAG_SPAWN_PROCESSED = "bd_spawn_processed";
    public static final String TAG_FRESH = "bd_fresh";
    private static final Map<EntityType<?>, TreasureBagType> BOSS_REWARDS = Map.of(
-      EntityType.ELDER_GUARDIAN,
+      EntityTypes.ELDER_GUARDIAN,
       TreasureBagType.ELDER_GUARDIAN,
-      EntityType.ENDER_DRAGON,
+      EntityTypes.ENDER_DRAGON,
       TreasureBagType.ENDER_DRAGON,
-      EntityType.WARDEN,
+      EntityTypes.WARDEN,
       TreasureBagType.WARDEN,
-      EntityType.WITHER,
+      EntityTypes.WITHER,
       TreasureBagType.WITHER
    );
    private static long lastAudibleLightningTick = Long.MIN_VALUE;
 
    public static void register() {
-      ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS
-         .register(
-            (SyncDataPackContents)(player, joined) -> {
-               if (joined) {
-                  FabricDifficultyRuntime.TREASURE_SERVICE.getProgress(player.getUUID());
-                  FabricDifficultyRuntime.LAST_FISH_CAUGHT
-                     .put(player.getUUID(), player.getStats().getValue(Stats.CUSTOM, Stats.FISH_CAUGHT));
-                  FabricNetworking.syncAllTreasureProgress(player);
-                  FabricNetworking.syncBloodMoonState(player);
-               }
-            }
-         );
-      ServerPlayConnectionEvents.JOIN.register((Join)(handler, sender, server) -> FabricNetworking.syncBloodMoonState(handler.player));
+      ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+         ServerPlayer player = handler.player;
+         FabricDifficultyRuntime.TREASURE_SERVICE.getProgress(player.getUUID());
+         FabricDifficultyRuntime.LAST_FISH_CAUGHT.put(player.getUUID(), player.getStats().getValue(Stats.CUSTOM, Stats.FISH_CAUGHT));
+         FabricNetworking.syncAllTreasureProgress(player);
+         FabricNetworking.syncBloodMoonState(player);
+      });
       EntitySleepEvents.ALLOW_SLEEPING.register(FabricGameplayEvents::onAllowSleeping);
-      ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((AfterPlayerChange)(player, origin, destination) -> {
+      ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((AfterPlayerChange)(player, origin, destination) -> {
          if (destination.dimension() == Level.NETHER || destination.dimension() == Level.END) {
             FabricDifficultyRuntime.STAGE_SERVICE.increaseGlobalStage(GameStage.EXPERT);
          }
@@ -143,7 +136,7 @@ public final class FabricGameplayEvents {
    }
 
    private static void onAfterDeath(LivingEntity entity, DamageSource source) {
-      boolean bloodMoonNoLoot = !FabricDifficultyRuntime.CONFIG.bloodMoon.mobsDropLoot && entity.getTags().contains("bd_bloodmoon_spawned");
+      boolean bloodMoonNoLoot = !FabricDifficultyRuntime.CONFIG.bloodMoon.mobsDropLoot && entity.entityTags().contains("bd_bloodmoon_spawned");
       if (isFeatureEnabled("creeper_chain_reaction") && entity instanceof Creeper creeper && source.is(DamageTypeTags.IS_EXPLOSION)) {
          igniteNearbyCreepers(creeper, 6.0);
       }
@@ -159,25 +152,25 @@ public final class FabricGameplayEvents {
       EliteMobs.onDeath(entity);
       if (source.getEntity() instanceof ServerPlayer attacker) {
          if (!bloodMoonNoLoot) {
-            EliteMobs.rewardKill(attacker.serverLevel(), entity, attacker);
+            EliteMobs.rewardKill(attacker.level(), entity, attacker);
             EntityType<?> entityType = entity.getType();
             TreasureBagType rewardBag = BOSS_REWARDS.get(entityType);
             if (rewardBag != null) {
                FabricDifficultyRuntime.TREASURE_SERVICE.awardBag(attacker.getUUID(), rewardBag, 1);
                ItemStack rewardStack = new ItemStack((ItemLike)BetterDifficultyFabricEntrypoint.TREASURE_BAGS.get(rewardBag));
                if (!attacker.addItem(rewardStack)) {
-                  attacker.drop(rewardStack, false);
+                  attacker.drop(rewardStack, false, Prediction.SERVER_ONLY);
                }
             }
 
-            if (entityType == EntityType.ENDER_DRAGON) {
+            if (entityType == EntityTypes.ENDER_DRAGON) {
                FabricDifficultyRuntime.STAGE_SERVICE.increaseGlobalStage(GameStage.MASTER);
             }
          }
       }
    }
 
-   private static void onAfterKilledOtherEntity(ServerLevel world, Entity attacker, LivingEntity killedEntity) {
+   private static void onAfterKilledOtherEntity(ServerLevel world, Entity attacker, LivingEntity killedEntity, DamageSource source) {
       if (attacker instanceof ServerPlayer killer) {
          if (isFeatureEnabled("experience_bonus")) {
             GameStage stage = FabricDifficultyRuntime.STAGE_SERVICE.getGlobalStage();
@@ -196,8 +189,9 @@ public final class FabricGameplayEvents {
 
          if (isFeatureEnabled("double_loot")) {
             GameStage stage = FabricDifficultyRuntime.STAGE_SERVICE.getGlobalStage();
-            if (stage != GameStage.NORMAL && world.random.nextFloat() <= (stage == GameStage.MASTER ? 0.55F : 0.3F)) {
-               LootTable lootTable = world.getServer().reloadableRegistries().getLootTable(killedEntity.getLootTable());
+            var lootKey = EliteMobs.lootTableOf(killedEntity);
+            if (lootKey.isPresent() && stage != GameStage.NORMAL && world.getRandom().nextFloat() <= (stage == GameStage.MASTER ? 0.55F : 0.3F)) {
+               LootTable lootTable = world.getServer().reloadableRegistries().getLootTable(lootKey.get());
                LootParams params = new Builder(world)
                   .withParameter(LootContextParams.THIS_ENTITY, killedEntity)
                   .withParameter(LootContextParams.ORIGIN, killedEntity.position())
@@ -206,12 +200,9 @@ public final class FabricGameplayEvents {
                   .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, killer)
                   .withOptionalParameter(LootContextParams.LAST_DAMAGE_PLAYER, killer)
                   .create(LootContextParamSets.ENTITY);
-               ObjectListIterator var12 = lootTable.getRandomItems(params, killedEntity.getLootTableSeed()).iterator();
-
-               while (var12.hasNext()) {
-                  ItemStack extra = (ItemStack)var12.next();
-                  killedEntity.spawnAtLocation(extra);
-               }
+               for (ItemStack extra : lootTable.getRandomItems(params, killedEntity.getLootTableSeed())) {
+killedEntity.spawnAtLocation(world, extra);
+}
             }
          }
       }
@@ -232,12 +223,12 @@ public final class FabricGameplayEvents {
             return;
          }
 
-         if (level.random.nextFloat() <= 0.2F) {
+         if (level.getRandom().nextFloat() <= 0.2F) {
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
          }
 
-         if (level.random.nextFloat() <= 0.15F) {
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 0));
+         if (level.getRandom().nextFloat() <= 0.15F) {
+            player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 0));
          }
       }
    }
@@ -248,12 +239,12 @@ public final class FabricGameplayEvents {
       } else {
          retargetPillagerFireworkRocket(entity);
          if (entity instanceof Mob mob && mob.addTag("bd_spawn_processed")) {
-            if (isFeatureEnabled("spawn_killer_bunny") && entity instanceof Rabbit rabbit && level.random.nextFloat() <= 0.03F) {
-               rabbit.setVariant(Variant.EVIL);
+            if (isFeatureEnabled("spawn_killer_bunny") && entity instanceof Rabbit rabbit && level.getRandom().nextFloat() <= 0.03F) {
+               rabbit.setComponent(DataComponents.RABBIT_VARIANT, Variant.EVIL);
             }
 
             if (isFeatureEnabled("block_illusioner_from_joining_raids")
-               && entity.getType() == EntityType.ILLUSIONER
+               && entity.getType() == EntityTypes.ILLUSIONER
                && entity instanceof Raider raider
                && raider.hasActiveRaid()) {
                entity.discard();
@@ -264,12 +255,12 @@ public final class FabricGameplayEvents {
                }
 
                if (monster instanceof Creeper creeper) {
-                  if (isFeatureEnabled("creeper_spawn_charged") && level.random.nextFloat() <= (stage == GameStage.MASTER ? 0.25F : 0.1F)) {
+                  if (isFeatureEnabled("creeper_spawn_charged") && level.getRandom().nextFloat() <= (stage == GameStage.MASTER ? 0.25F : 0.1F)) {
                      spawnLightning(level, creeper.blockPosition());
                   }
 
-                  if (isFeatureEnabled("creeper_spawn_debuffed") && level.random.nextFloat() <= 0.15F) {
-                     creeper.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 900, 0));
+                  if (isFeatureEnabled("creeper_spawn_debuffed") && level.getRandom().nextFloat() <= 0.15F) {
+                     creeper.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 900, 0));
                      creeper.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 900, 0));
                   }
                }
@@ -291,12 +282,12 @@ public final class FabricGameplayEvents {
                }
 
                if (isFeatureEnabled("spawn_rate_increaser")
-                  && !monster.getTags().contains("bd_rate_spawned")
-                  && level.random.nextFloat() < FabricDifficultyRuntime.CONFIG.difficultyFeatures.companionChance(stage)) {
+                  && !monster.entityTags().contains("bd_rate_spawned")
+                  && level.getRandom().nextFloat() < FabricDifficultyRuntime.CONFIG.difficultyFeatures.companionChance(stage)) {
                   SpawnHelpers.spawnCompanion(monster, "bd_rate_spawned");
                }
 
-               if (isFeatureEnabled("mob_groups") && !monster.getTags().contains("bd_group_spawned") && level.random.nextFloat() <= 0.15F) {
+               if (isFeatureEnabled("mob_groups") && !monster.entityTags().contains("bd_group_spawned") && level.getRandom().nextFloat() <= 0.15F) {
                   SpawnHelpers.spawnCompanion(monster, "bd_group_spawned");
                   if (stage == GameStage.MASTER) {
                      SpawnHelpers.spawnCompanion(monster, "bd_group_spawned");
@@ -370,7 +361,7 @@ public final class FabricGameplayEvents {
                left += requirement;
                ItemStack rewardStack = new ItemStack((ItemLike)BetterDifficultyFabricEntrypoint.TREASURE_BAGS.get(TreasureBagType.ANGLER));
                if (!player.addItem(rewardStack)) {
-                  player.drop(rewardStack, false);
+                  player.drop(rewardStack, false, Prediction.SERVER_ONLY);
                }
             }
 
@@ -386,21 +377,21 @@ public final class FabricGameplayEvents {
       Set<Integer> activeRaidIds = new HashSet<>();
 
       for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-         Raid raid = player.serverLevel().getRaidAt(player.blockPosition());
+         Raid raid = player.level().getRaidAt(player.blockPosition());
          if (raid != null) {
-            int raidId = raid.getId();
+            int raidId = player.level().getRaids().getId(raid).orElse(-1);
             activeRaidIds.add(raidId);
             if (FabricDifficultyRuntime.REWARDED_RAIDS.containsKey(raidId)) {
                FabricDifficultyRuntime.REWARDED_RAIDS.put(raidId, now);
             } else if (raid.isVictory()) {
                FabricDifficultyRuntime.REWARDED_RAIDS.put(raidId, now);
 
-               for (ServerPlayer candidate : player.serverLevel().players()) {
-                  Raid candidateRaid = candidate.serverLevel().getRaidAt(candidate.blockPosition());
-                  if (candidateRaid != null && candidateRaid.getId() == raidId) {
+               for (ServerPlayer candidate : player.level().players()) {
+                  Raid candidateRaid = candidate.level().getRaidAt(candidate.blockPosition());
+                  if (candidateRaid == raid) {
                      ItemStack rewardStack = new ItemStack((ItemLike)BetterDifficultyFabricEntrypoint.TREASURE_BAGS.get(TreasureBagType.PILLAGER));
                      if (!candidate.addItem(rewardStack)) {
-                        candidate.drop(rewardStack, false);
+                        candidate.drop(rewardStack, false, Prediction.SERVER_ONLY);
                      }
                   }
                }
@@ -465,7 +456,7 @@ public final class FabricGameplayEvents {
    }
 
    private static void spawnLightning(ServerLevel level, BlockPos pos) {
-      LightningBolt bolt = (LightningBolt)EntityType.LIGHTNING_BOLT.create(level);
+      LightningBolt bolt = (LightningBolt)EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
       if (bolt != null) {
          bolt.setSilent(true);
          long now = level.getGameTime();
@@ -479,11 +470,11 @@ public final class FabricGameplayEvents {
                SoundEvents.LIGHTNING_BOLT_THUNDER,
                SoundSource.WEATHER,
                12.5F,
-               0.9F + level.random.nextFloat() * 0.2F
+               0.9F + level.getRandom().nextFloat() * 0.2F
             );
          }
 
-         bolt.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+         bolt.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
          level.addFreshEntity(bolt);
       }
    }
@@ -506,7 +497,7 @@ public final class FabricGameplayEvents {
                if (!(direction.lengthSqr() < 1.0E-6)) {
                   double speed = Math.max(0.9, rocket.getDeltaMovement().length());
                   rocket.setDeltaMovement(direction.normalize().scale(speed));
-                  rocket.hasImpulse = true;
+                  rocket.needsSync = true;
                }
             }
          }

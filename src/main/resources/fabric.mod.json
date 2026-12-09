@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "betterdifficulty",
-  "version": "1.2.0",
+  "version": "1.2.0+26.4",
   "name": "Better Difficulty",
   "icon": "assets/betterdifficulty/icon.png",
   "description": "Progressive difficulty and treasure bags inspired by Majrusz, rebuilt for modern loaders.",
@@ -26,9 +26,9 @@
     "betterdifficulty-fabric.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.16.10",
+    "fabricloader": ">=0.20.1",
     "fabric-api": "*",
-    "minecraft": "~1.21.1",
-    "java": ">=21"
+    "minecraft": "~26.4",
+    "java": ">=25"
   }
 }

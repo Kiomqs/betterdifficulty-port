@@ -1,5 +1,14 @@
 package net.taczer.betterdifficulty.fabric;
 
+import net.minecraft.world.level.storage.SavedDataStorage;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.core.UUIDUtil;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -8,8 +17,6 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.util.datafix.DataFixTypes;
-import net.minecraft.world.level.saveddata.SavedData.Factory;
-import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.server.MinecraftServer;
 import net.taczer.betterdifficulty.common.api.GameStage;
 import net.taczer.betterdifficulty.common.api.PlayerTreasureProgress;
@@ -34,24 +41,56 @@ public final class FabricDifficultySavedData extends SavedData {
    private static final String TAG_ITEM_ID = "item_id";
    private static final String TAG_UNLOCKED = "unlocked";
    private static final String TAG_QUALITY = "quality";
-   private static final Factory<FabricDifficultySavedData> FACTORY = new Factory(
-      FabricDifficultySavedData::new, FabricDifficultySavedData::load, DataFixTypes.LEVEL
+   private static final SavedDataType<FabricDifficultySavedData> TYPE = new SavedDataType<>(
+      BetterDifficultyFabricEntrypoint.id("state"),
+      FabricDifficultySavedData::new,
+      CompoundTag.CODEC.xmap(FabricDifficultySavedData::load, FabricDifficultySavedData::save),
+      DataFixTypes.LEVEL
    );
 
    private FabricDifficultySavedData() {
    }
 
    public static FabricDifficultySavedData get(MinecraftServer server) {
-      return (FabricDifficultySavedData)server.overworld().getDataStorage().computeIfAbsent(FACTORY, "betterdifficulty_state");
+      SavedDataStorage storage = server.overworld().getDataStorage();
+      FabricDifficultySavedData data = storage.get(TYPE);
+      if (data == null) {
+         data = new FabricDifficultySavedData();
+         CompoundTag legacy = readLegacy(server);
+         if (legacy != null) {
+            data.readIntoRuntime(legacy);
+            data.setDirty();
+         }
+
+         storage.set(TYPE, data);
+      }
+
+      return data;
    }
 
-   private static FabricDifficultySavedData load(CompoundTag tag, Provider registries) {
+   /** Worlds saved by the 1.21.1 version keep the state in data/betterdifficulty_state.dat. */
+   private static CompoundTag readLegacy(MinecraftServer server) {
+      Path file = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve("betterdifficulty_state.dat");
+      if (!Files.isRegularFile(file)) {
+         return null;
+      }
+
+      try {
+         return NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getCompound("data").orElse(null);
+      } catch (IOException exception) {
+         BetterDifficultyFabricEntrypoint.LOGGER.warn("Could not read the old Better Difficulty save {}", file, exception);
+         return null;
+      }
+   }
+
+   private static FabricDifficultySavedData load(CompoundTag tag) {
       FabricDifficultySavedData data = new FabricDifficultySavedData();
       data.readIntoRuntime(tag);
       return data;
    }
 
-   public CompoundTag save(CompoundTag tag, Provider registries) {
+   private CompoundTag save() {
+      CompoundTag tag = new CompoundTag();
       tag.putString("global_stage", FabricDifficultyRuntime.WORLD_STATE.globalStage().name());
       tag.putBoolean("blood_moon_active", FabricDifficultyRuntime.WORLD_STATE.bloodMoonActive());
       tag.putBoolean("blood_moon_scheduled_for_next_night", FabricDifficultyRuntime.WORLD_STATE.bloodMoonScheduledForNextNight());
@@ -64,14 +103,11 @@ public final class FabricDifficultySavedData extends SavedData {
 
    private void readIntoRuntime(CompoundTag tag) {
       FabricDifficultyRuntime.resetState();
-      FabricDifficultyRuntime.WORLD_STATE.globalStage(readStage(tag.getString("global_stage"), GameStage.NORMAL));
-      FabricDifficultyRuntime.WORLD_STATE.bloodMoonActive(tag.getBoolean("blood_moon_active"));
-      boolean scheduled = tag.contains("blood_moon_scheduled_for_next_night")
-         ? tag.getBoolean("blood_moon_scheduled_for_next_night")
-         : tag.getBoolean("force_blood_moon");
+      FabricDifficultyRuntime.WORLD_STATE.globalStage(readStage(tag.getStringOr("global_stage", ""), GameStage.NORMAL));
+      FabricDifficultyRuntime.WORLD_STATE.bloodMoonActive(tag.getBooleanOr("blood_moon_active", false));
+      boolean scheduled = tag.getBooleanOr("blood_moon_scheduled_for_next_night", tag.getBooleanOr("force_blood_moon", false));
       FabricDifficultyRuntime.WORLD_STATE.bloodMoonScheduledForNextNight(scheduled);
-      FabricDifficultyRuntime.WORLD_STATE
-         .bloodMoonLastRollDay(tag.contains("blood_moon_last_roll_day") ? tag.getLong("blood_moon_last_roll_day") : -1L);
+      FabricDifficultyRuntime.WORLD_STATE.bloodMoonLastRollDay(tag.getLongOr("blood_moon_last_roll_day", -1L));
       loadPlayerStages(tag);
       loadTreasureProgress(tag);
       loadFishingCounter(tag);
@@ -82,7 +118,7 @@ public final class FabricDifficultySavedData extends SavedData {
 
       for (Entry<UUID, GameStage> entry : FabricDifficultyRuntime.WORLD_STATE.playerStages().entrySet()) {
          CompoundTag playerTag = new CompoundTag();
-         playerTag.putUUID("player", entry.getKey());
+         playerTag.store("player", UUIDUtil.CODEC, entry.getKey());
          playerTag.putString("stage", entry.getValue().name());
          stages.add(playerTag);
       }
@@ -95,7 +131,7 @@ public final class FabricDifficultySavedData extends SavedData {
 
       for (Entry<UUID, PlayerTreasureProgress> entry : FabricDifficultyRuntime.TREASURE_REPOSITORY.snapshot().entrySet()) {
          CompoundTag playerTag = new CompoundTag();
-         playerTag.putUUID("player", entry.getKey());
+         playerTag.store("player", UUIDUtil.CODEC, entry.getKey());
          ListTag bags = new ListTag();
 
          for (Entry<TreasureBagType, PlayerTreasureProgress.BagProgress> bagEntry : entry.getValue().bags().entrySet()) {
@@ -129,7 +165,7 @@ public final class FabricDifficultySavedData extends SavedData {
 
       for (Entry<UUID, Integer> entry : FabricDifficultyRuntime.FISHING_COUNTER.entrySet()) {
          CompoundTag playerTag = new CompoundTag();
-         playerTag.putUUID("player", entry.getKey());
+         playerTag.store("player", UUIDUtil.CODEC, entry.getKey());
          playerTag.putInt("counter", entry.getValue());
          counters.add(playerTag);
       }
@@ -138,41 +174,41 @@ public final class FabricDifficultySavedData extends SavedData {
    }
 
    private static void loadPlayerStages(CompoundTag rootTag) {
-      ListTag playerStages = rootTag.getList("player_stages", 10);
+      ListTag playerStages = rootTag.getListOrEmpty("player_stages");
 
       for (int i = 0; i < playerStages.size(); i++) {
-         CompoundTag entry = playerStages.getCompound(i);
-         if (entry.hasUUID("player")) {
-            UUID playerId = entry.getUUID("player");
-            GameStage stage = readStage(entry.getString("stage"), GameStage.NORMAL);
+         CompoundTag entry = playerStages.getCompoundOrEmpty(i);
+         UUID playerId = entry.read("player", UUIDUtil.CODEC).orElse(null);
+            if (playerId != null) {
+            GameStage stage = readStage(entry.getStringOr("stage", ""), GameStage.NORMAL);
             FabricDifficultyRuntime.WORLD_STATE.playerStages().put(playerId, stage);
          }
       }
    }
 
    private static void loadTreasureProgress(CompoundTag rootTag) {
-      ListTag players = rootTag.getList("treasure_progress", 10);
+      ListTag players = rootTag.getListOrEmpty("treasure_progress");
       Map<UUID, PlayerTreasureProgress> loaded = new HashMap<>();
 
       for (int i = 0; i < players.size(); i++) {
-         CompoundTag playerTag = players.getCompound(i);
-         if (playerTag.hasUUID("player")) {
-            UUID playerId = playerTag.getUUID("player");
+         CompoundTag playerTag = players.getCompoundOrEmpty(i);
+         UUID playerId = playerTag.read("player", UUIDUtil.CODEC).orElse(null);
+            if (playerId != null) {
             PlayerTreasureProgress progress = new PlayerTreasureProgress();
-            ListTag bags = playerTag.getList("bags", 10);
+            ListTag bags = playerTag.getListOrEmpty("bags");
 
             for (int bagIndex = 0; bagIndex < bags.size(); bagIndex++) {
-               CompoundTag bagTag = bags.getCompound(bagIndex);
-               TreasureBagType bagType = readBagType(bagTag.getString("bag"));
+               CompoundTag bagTag = bags.getCompoundOrEmpty(bagIndex);
+               TreasureBagType bagType = readBagType(bagTag.getStringOr("bag", ""));
                PlayerTreasureProgress.BagProgress bagProgress = progress.getOrCreate(bagType);
-               ListTag items = bagTag.getList("items", 10);
+               ListTag items = bagTag.getListOrEmpty("items");
 
                for (int itemIndex = 0; itemIndex < items.size(); itemIndex++) {
-                  CompoundTag itemTag = items.getCompound(itemIndex);
-                  String itemId = itemTag.getString("item_id");
+                  CompoundTag itemTag = items.getCompoundOrEmpty(itemIndex);
+                  String itemId = itemTag.getStringOr("item_id", "");
                   if (!itemId.isBlank()) {
-                     boolean unlocked = itemTag.getBoolean("unlocked");
-                     int quality = itemTag.getInt("quality");
+                     boolean unlocked = itemTag.getBooleanOr("unlocked", false);
+                     int quality = itemTag.getIntOr("quality", 0);
                      bagProgress.items().add(new PlayerTreasureProgress.ItemProgress(itemId, unlocked, quality));
                   }
                }
@@ -186,13 +222,13 @@ public final class FabricDifficultySavedData extends SavedData {
    }
 
    private static void loadFishingCounter(CompoundTag rootTag) {
-      ListTag counters = rootTag.getList("fishing_counter", 10);
+      ListTag counters = rootTag.getListOrEmpty("fishing_counter");
 
       for (int i = 0; i < counters.size(); i++) {
-         CompoundTag entry = counters.getCompound(i);
-         if (entry.hasUUID("player")) {
-            UUID playerId = entry.getUUID("player");
-            FabricDifficultyRuntime.FISHING_COUNTER.put(playerId, Math.max(0, entry.getInt("counter")));
+         CompoundTag entry = counters.getCompoundOrEmpty(i);
+         UUID playerId = entry.read("player", UUIDUtil.CODEC).orElse(null);
+            if (playerId != null) {
+            FabricDifficultyRuntime.FISHING_COUNTER.put(playerId, Math.max(0, entry.getIntOr("counter", 0)));
          }
       }
    }

@@ -1,5 +1,7 @@
 package net.taczer.betterdifficulty.common.spawn;
 
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -7,7 +9,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.monster.Skeleton;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -32,14 +34,14 @@ import net.taczer.betterdifficulty.common.api.GameStage;
 public final class CursedArmor {
    public static final String TAG = "bd_cursed_armor";
    static final float ITEM_DROP_CHANCE = 0.2F;
-   private static final Map<ResourceLocation, CursedArmor.Location> LOCATIONS = new HashMap<>();
+   private static final Map<Identifier, CursedArmor.Location> LOCATIONS = new HashMap<>();
 
    private CursedArmor() {
    }
 
    private static void register(CursedArmor.Tier tier, float chance, String... lootTables) {
       for (String lootTable : lootTables) {
-         LOCATIONS.put(ResourceLocation.withDefaultNamespace(lootTable), new CursedArmor.Location(tier, chance));
+         LOCATIONS.put(Identifier.withDefaultNamespace(lootTable), new CursedArmor.Location(tier, chance));
       }
    }
 
@@ -47,10 +49,10 @@ public final class CursedArmor {
       if (stage.atLeast(GameStage.EXPERT) && !player.isSpectator()) {
          if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
             ResourceKey<LootTable> lootTable = chest.getLootTable();
-            CursedArmor.Location location = lootTable == null ? null : LOCATIONS.get(lootTable.location());
+            CursedArmor.Location location = lootTable == null ? null : LOCATIONS.get(lootTable.identifier());
             if (location != null) {
                chest.unpackLootTable(player);
-               if (level.random.nextFloat() < location.chance()) {
+               if (level.getRandom().nextFloat() < location.chance()) {
                   spawn(level, pos, chest.getBlockState(), location.tier());
                }
             }
@@ -64,16 +66,16 @@ public final class CursedArmor {
 
       for (BlockPos candidate : List.of(chestPos.relative(facing), chestPos.above())) {
          Vec3 bottom = Vec3.atBottomCenterOf(candidate);
-         if (level.noCollision(EntityType.SKELETON.getSpawnAABB(bottom.x, bottom.y, bottom.z))) {
+         if (level.noCollision(EntityTypes.SKELETON.getSpawnAABB(bottom.x, bottom.y, bottom.z))) {
             spot = bottom;
             break;
          }
       }
 
       if (spot != null) {
-         Skeleton armor = (Skeleton)EntityType.SKELETON.create(level);
+         Skeleton armor = (Skeleton)EntityTypes.SKELETON.create(level, EntitySpawnReason.EVENT);
          if (armor != null) {
-            armor.moveTo(spot.x, spot.y, spot.z, facing.toYRot(), 0.0F);
+            armor.snapTo(spot.x, spot.y, spot.z, facing.toYRot(), 0.0F);
             armor.addTag("bd_spawn_processed");
             armor.addTag("bd_cursed_armor");
             armor.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, -1, 0, false, false));

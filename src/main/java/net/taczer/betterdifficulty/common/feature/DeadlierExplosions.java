@@ -14,7 +14,7 @@ public final class DeadlierExplosions {
    public static DeadlierExplosions.Result apply(Level level, double x, double y, double z, float radius, boolean fire) {
       if (!level.isClientSide() && BetterDifficultyCommonBootstrap.config().difficultyFeatures.isEnabled("deadlier_explosions")) {
          float crd = level.getCurrentDifficultyAt(BlockPos.containing(x, y, z)).getSpecialMultiplier();
-         return crd <= 0.0F ? null : new DeadlierExplosions.Result(scaledRadius(radius, crd), fire || level.random.nextFloat() < 0.75F * crd);
+         return crd <= 0.0F ? null : new DeadlierExplosions.Result(scaledRadius(radius, crd), fire || level.getRandom().nextFloat() < 0.75F * crd);
       } else {
          return null;
       }

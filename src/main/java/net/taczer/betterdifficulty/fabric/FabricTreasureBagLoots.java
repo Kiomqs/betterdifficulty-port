@@ -6,7 +6,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -23,8 +23,8 @@ public final class FabricTreasureBagLoots {
       if (customFile != null) {
          return TreasureBagDropEngine.generate(customFile, player.getRandom());
       } else {
-         ServerLevel level = player.serverLevel();
-         ResourceLocation lootId = BetterDifficultyFabricEntrypoint.id("gameplay/treasure_bag_" + bagType.idPath());
+         ServerLevel level = player.level();
+         Identifier lootId = BetterDifficultyFabricEntrypoint.id("gameplay/treasure_bag_" + bagType.idPath());
          ResourceKey<LootTable> lootKey = ResourceKey.create(Registries.LOOT_TABLE, lootId);
          LootTable lootTable = level.getServer().reloadableRegistries().getLootTable(lootKey);
          LootParams params = new Builder(level)

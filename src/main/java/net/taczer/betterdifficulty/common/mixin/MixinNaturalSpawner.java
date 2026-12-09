@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin({NaturalSpawner.class})
 public abstract class MixinNaturalSpawner {
    @Inject(
-      method = {"isValidPositionForMob(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Mob;D)Z"},
+      method = "isValidPositionForMob",
       at = {@At("HEAD")},
       cancellable = true
    )

@@ -27,7 +27,7 @@ public final class BloodMoonClientState {
       if (minecraft.level == null) {
          resetComputedValues();
       } else if (networkActive && !(serverTintScale <= 0.0F)) {
-         long relative = minecraft.level.getDayTime() % 24000L;
+         long relative = minecraft.level.getOverworldClockTime() % 24000L;
          if (relative >= startTime && relative <= endTime) {
             double span = Math.max(1.0, (double)(endTime - startTime));
             double phase = (relative - startTime) * (Math.PI / span);

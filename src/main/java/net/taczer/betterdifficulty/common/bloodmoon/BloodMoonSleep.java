@@ -14,7 +14,7 @@ public final class BloodMoonSleep {
          if (player.level().dimension() != Level.OVERWORLD) {
             return false;
          } else {
-            long dayTime = player.serverLevel().getDayTime() % 24000L;
+            long dayTime = player.level().getOverworldClockTime() % 24000L;
             return dayTime >= config.bloodMoon.startTime && dayTime <= config.bloodMoon.endTime;
          }
       } else {

@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin({DifficultyInstance.class})
 public abstract class MixinDifficultyInstance {
    @Inject(
-      method = {"getSpecialMultiplier()F"},
+      method = "getSpecialMultiplier",
       at = {@At("RETURN")},
       cancellable = true
    )
