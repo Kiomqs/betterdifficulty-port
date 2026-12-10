@@ -1,5 +1,8 @@
 name: build
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths-ignore: ['eyaculand/**', '.github/workflows/eyaculand.yml']
+  workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest

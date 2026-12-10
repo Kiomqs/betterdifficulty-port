@@ -1,0 +1,2 @@
+Pon aqui el texture pack como archivo .zip (sin descomprimir).
+Si hay mas de un .zip, se activan todos, en orden alfabetico.

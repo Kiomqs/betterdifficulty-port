@@ -1,0 +1,2 @@
+Opcional: archivos de configuracion de tus mods (se copian a la carpeta "config" de la instalacion).
+Tambien puedes poner aqui un icono.png (en la carpeta "contenido", no en "config") para el perfil del launcher.

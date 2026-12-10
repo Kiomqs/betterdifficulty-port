@@ -1,0 +1,3 @@
+Pon aqui los .jar de tus mods (los que hagas tu y los que quieras incluir).
+Deben ser para Minecraft 26.4 y Fabric.
+No hace falta subir Fabric API: el instalador lo descarga solo.

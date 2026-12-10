@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "eyaculand-connect",
+  "version": "1.0.0",
+  "name": "Eyaculand Connect",
+  "description": "Boton en el menu principal para entrar directo al servidor de Eyaculand.",
+  "license": "MIT",
+  "environment": "client",
+  "mixins": ["eyaculand-connect.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25"
+  }
+}

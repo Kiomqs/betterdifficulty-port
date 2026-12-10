@@ -1,0 +1,17 @@
+plugins { id 'java' }
+evaluationDependsOn(':mod')
+
+repositories { mavenCentral() }
+dependencies { implementation 'com.google.code.gson:gson:2.11.0' }
+tasks.withType(JavaCompile).configureEach { options.release = 17 }
+
+jar {
+    archiveFileName = 'Eyaculand-Instalador.jar'
+    manifest { attributes 'Main-Class': 'eyaculand.Installer' }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from(rootProject.file('contenido')) { into 'contenido'; exclude '**/LEEME*' }
+    from(rootProject.file('modpack.properties'))
+    from(project(':mod').tasks.named('jar')) { into 'contenido/mods'; rename { 'eyaculand-connect.jar' } }
+    from { configurations.runtimeClasspath.collect { zipTree(it) } }
+    exclude 'module-info.class', 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA'
+}
