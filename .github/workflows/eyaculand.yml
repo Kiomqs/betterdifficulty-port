@@ -26,6 +26,18 @@ jobs:
           echo "---- launcher_profiles.json"; cat "$RUNNER_TEMP/mc/launcher_profiles.json"
           echo "---- eyaculand.json"; cat "$RUNNER_TEMP/mc/eyaculand/config/eyaculand.json"
           echo "---- options.txt"; cat "$RUNNER_TEMP/mc/eyaculand/options.txt" || true
+      - name: Probar con texture pack e IP (copia temporal)
+        run: |
+          echo x > contenido/resourcepacks/Prueba.zip
+          sed -i 's/^server_ip=.*/server_ip=play.ejemplo.com/' modpack.properties
+          gradle -q :installer:jar
+          java -jar installer/build/libs/Eyaculand-Instalador.jar --nogui --dir "$RUNNER_TEMP/mc2"
+          echo "---- options.txt"; cat "$RUNNER_TEMP/mc2/eyaculand/options.txt"
+          echo "---- servers.dat"; xxd "$RUNNER_TEMP/mc2/eyaculand/servers.dat"
+          echo "---- instalado"; cat "$RUNNER_TEMP/mc2/eyaculand/.eyaculand-instalado.txt"
+          java -jar installer/build/libs/Eyaculand-Instalador.jar --nogui --dir "$RUNNER_TEMP/mc2" | tail -3
+          (cd "$RUNNER_TEMP/mc2" && find . -type f | sort)
+          git checkout -- . && rm contenido/resourcepacks/Prueba.zip
       - uses: actions/upload-artifact@v4
         with: { name: instalador, path: eyaculand/installer/build/libs/Eyaculand-Instalador.jar }
   game-test:
@@ -43,3 +55,12 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: capturas, path: eyaculand/mod/build/run/clientGameTest/screenshots/ }
+      - name: EXPORT-TEMP
+        if: always()
+        run: |
+          gradle -q :installer:jar
+          mkdir /tmp/out && cp installer/build/libs/Eyaculand-Instalador.jar /tmp/out/
+          cp mod/build/run/clientGameTest/screenshots/*.png /tmp/out/ || true
+          cd /tmp/out && git init -q -b ci-output && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm output
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-output
