@@ -26,6 +26,13 @@ jobs:
           echo "---- launcher_profiles.json"; cat "$RUNNER_TEMP/mc/launcher_profiles.json"
           echo "---- eyaculand.json"; cat "$RUNNER_TEMP/mc/eyaculand/config/eyaculand.json"
           echo "---- options.txt"; cat "$RUNNER_TEMP/mc/eyaculand/options.txt" || true
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 8 }
+      - name: Con Java 8 debe avisar y salir con error, sin excepcion
+        run: |
+          set +e
+          java -Djava.awt.headless=true -jar installer/build/libs/Eyaculand-Instalador.jar --nogui --dir "$RUNNER_TEMP/mc8" 2>&1 | tee out8.txt
+          grep -q "necesita Java 17" out8.txt && ! grep -q "Exception" out8.txt
       - uses: actions/upload-artifact@v4
         with: { name: instalador, path: eyaculand/installer/build/libs/Eyaculand-Instalador.jar }
   game-test:

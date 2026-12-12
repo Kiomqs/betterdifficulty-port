@@ -1,13 +1,16 @@
 plugins { id 'java' }
+sourceSets { boot }
 evaluationDependsOn(':mod')
 
 repositories { mavenCentral() }
 dependencies { implementation 'com.google.code.gson:gson:2.11.0' }
-tasks.withType(JavaCompile).configureEach { options.release = 17 }
+tasks.named('compileJava') { options.release = 17 }
+tasks.named('compileBootJava') { options.release = 8 }
 
 jar {
     archiveFileName = 'Eyaculand-Instalador.jar'
-    manifest { attributes 'Main-Class': 'eyaculand.Installer' }
+    manifest { attributes 'Main-Class': 'eyaculand.Arranque' }
+    from(sourceSets.boot.output)
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from(rootProject.file('contenido')) { into 'contenido'; exclude '**/LEEME*' }
     from(rootProject.file('modpack.properties'))

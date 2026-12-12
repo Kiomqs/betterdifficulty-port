@@ -156,7 +156,7 @@ public final class Installer {
       Path instance = mcDir.resolve(slug);
       log.accept("Instalando " + name + " (Minecraft " + mc + ") en " + instance);
       if (Runtime.version().feature() < 25) {
-         log.accept("AVISO: Minecraft " + mc + " necesita Java 25 o superior para jugar. Esta Java es la " + Runtime.version().feature() + ".");
+         log.accept("AVISO: Minecraft " + mc + " necesita Java 25 para jugar; el launcher oficial ya trae el suyo, asi que normalmente no hay que hacer nada. (Java de este instalador: " + Runtime.version().feature() + ")");
       }
 
       Files.createDirectories(mcDir);
