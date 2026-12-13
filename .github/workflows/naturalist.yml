@@ -22,3 +22,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: jar, path: 'naturalist/build/libs/*.jar' }
+      - name: PROBE-TEMP
+        if: always()
+        working-directory: .
+        run: |
+          mkdir -p /tmp/out
+          find ~/.gradle ~/work -name '*.jar' -path '*26.4*' 2>/dev/null | grep -v sources | head -40 > /tmp/out/jars.txt
+          MC=$(grep -iE 'minecraft.*(merged|client|common)|minecraft-26' /tmp/out/jars.txt | head -1)
+          echo "MC=$MC"
+          find ~/.gradle -name '*.jar' 2>/dev/null | grep -iE 'minecraft' | head -20 >> /tmp/out/jars.txt
+          for j in $(cat /tmp/out/jars.txt | sort -u); do unzip -Z1 "$j" 2>/dev/null | grep '\.class$' | sed "s#^#$(basename $j) #"; done > /tmp/out/classes.txt || true
+          if [ -f naturalist/probe.txt ]; then
+            CP=$(cat /tmp/out/jars.txt | sort -u | tr '\n' ':')
+            while read c; do [ -n "$c" ] && { echo "=== $c"; javap -public -cp "$CP" "$c" 2>&1 | head -150; }; done < naturalist/probe.txt > /tmp/out/probe-out.txt
+          fi
+          cd /tmp/out && git init -q -b ci-output && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-output
