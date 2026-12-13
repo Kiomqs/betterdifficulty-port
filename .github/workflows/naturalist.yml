@@ -22,6 +22,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: jar, path: 'naturalist/build/libs/*.jar' }
+      - name: GENSOURCES-TEMP
+        continue-on-error: true
+        run: gradle genSources --stacktrace
       - name: PROBE-TEMP
         if: always()
         working-directory: .
@@ -36,6 +39,7 @@ jobs:
             CP=$(cat /tmp/out/jars.txt | sort -u | tr '\n' ':')
             while read c pat; do [ -n "$c" ] && { echo "=== $c $pat"; javap -protected -cp "$CP" "$c" 2>&1 | grep -iE "${pat:-.}" | head -100; }; done < naturalist/probe.txt > /tmp/out/probe-out.txt
           fi
+          find ~/.gradle -name '*sources*.jar' -path '*fabric-loom*' | head -3; S=$(find ~/.gradle -name 'minecraft-merged*sources.jar' | head -1); [ -n "$S" ] && cp "$S" /tmp/out/mc-sources.jar || true
           cd /tmp/out && git init -q -b ci-output && git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm out
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-output
