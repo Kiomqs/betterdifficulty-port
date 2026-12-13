@@ -1,5 +1,6 @@
 package com.crispytwig.naturalist.common.registry;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import com.crispytwig.naturalist.Naturalist;
 import com.crispytwig.naturalist.common.level.block.AlligatorEggBlock;
 import com.crispytwig.naturalist.common.level.block.AntHillBlock;

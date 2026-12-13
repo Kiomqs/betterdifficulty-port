@@ -25,7 +25,12 @@ public class NaturalistFabricClient implements ClientModInitializer {
 
         NaturalistClient.registerLayerDefinitions((location, definition) ->
                 ModelLayerRegistry.registerModelLayer(location, definition::get));
-        NaturalistClient.registerRenderers((type, provider) -> EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, provider));
+        NaturalistClient.registerRenderers(new NaturalistClient.RendererRegistrar() {
+            @Override
+            public <T extends net.minecraft.world.entity.Entity> void register(net.minecraft.world.entity.EntityType<? extends T> type, net.minecraft.client.renderer.entity.EntityRendererProvider<T> provider) {
+                EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, provider);
+            }
+        });
         NaturalistClient.registerBlockEntityRenderers(new NaturalistClient.BlockEntityRendererRegistrar() {
             @Override
             @SuppressWarnings({"unchecked", "rawtypes"})
