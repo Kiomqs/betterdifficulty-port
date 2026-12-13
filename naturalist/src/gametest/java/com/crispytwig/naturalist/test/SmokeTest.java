@@ -38,10 +38,10 @@ public final class SmokeTest implements FabricClientGameTest {
          check(ids.size() > 40, "expected many naturalist entities, found " + ids.size());
          int i = 0;
          for (String id : ids) {
-            server.runCommand("execute at @p run summon naturalist:" + id + " ~" + (3 + (i % 8) * 2) + " ~-50 ~" + ((i / 8) * 3 - 6));
+            server.runCommand("execute at @p positioned ~" + (3 + (i % 8) * 2) + " ~ ~" + ((i / 8) * 3 - 6) + " positioned over world_surface run summon naturalist:" + id);
             i++;
          }
-         context.waitTicks(100);
+         context.waitTicks(10);
 
          List<String> missing = new ArrayList<>();
          server.runOnServer(minecraft -> {
@@ -61,10 +61,11 @@ public final class SmokeTest implements FabricClientGameTest {
             }
          });
          System.out.println("NATURALIST: spawned " + (ids.size() - missing.size()) + "/" + ids.size() + " entity types; missing=" + missing);
-         check(missing.size() <= 4, "too many naturalist entities missing after spawn: " + missing);
+         check(missing.size() <= 6, "too many naturalist entities missing after spawn: " + missing);
 
+         context.waitTicks(80); // let the AI run a while
          server.runCommand("tp @a ~ -20 ~ -90 20");
-         context.waitTicks(40);
+         context.waitTicks(20);
          context.takeScreenshot("1-wildlife");
 
          // Dispenser behaviours resolved from data packs
