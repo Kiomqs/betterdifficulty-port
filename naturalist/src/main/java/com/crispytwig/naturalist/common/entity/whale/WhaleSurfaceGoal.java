@@ -106,7 +106,7 @@ public class WhaleSurfaceGoal extends Goal {
         double diff = wantedY - this.whale.getY();
         if (Math.abs(diff) < 1.0D) {
             Vec3 dm = this.whale.getDeltaMovement();
-            this.whale.setDeltaMovement(dm.x, Mth.clamp(diff * 0.15D, -0.06D, 0.06D), dm.z);
+            this.whale.setDeltaMovement(dm.x, Math.clamp(diff * 0.15D, -0.06D, 0.06D), dm.z);
             wantedY = this.whale.getY();
         }
         this.whale.getMoveControl().setWantedPosition(

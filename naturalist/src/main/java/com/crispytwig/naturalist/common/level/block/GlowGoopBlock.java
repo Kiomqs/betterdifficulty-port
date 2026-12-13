@@ -50,7 +50,7 @@ public class GlowGoopBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     private void decreaseGoop(Level level, BlockPos pos, BlockState state) {
-        level.playSound(null, pos, SoundEvents.HONEY_BLOCK_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F + level.getRandom().nextFloat() * 0.2F);
+        level.playSound(null, pos, SoundEvents.HONEY_BLOCK.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 0.7F, 0.9F + level.getRandom().nextFloat() * 0.2F);
         int i = state.getValue(GOOP);
         if (i <= 1) {
             level.destroyBlock(pos, false);
@@ -85,7 +85,7 @@ public class GlowGoopBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected @NotNull FluidState getFluidState(@NotNull BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override

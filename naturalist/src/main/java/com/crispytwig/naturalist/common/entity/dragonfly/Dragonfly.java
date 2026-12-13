@@ -153,7 +153,7 @@ public class Dragonfly extends PathfinderMob implements DataDrivenVariantAnimal 
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, @NotNull BlockState state, @NotNull BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, @NotNull BlockState state, @NotNull BlockPos pos) {
     }
 
     @Override

@@ -32,8 +32,8 @@ public class DragonflySoundInstance extends AbstractTickableSoundInstance {
         this.z = (float)this.dragonfly.getZ();
         float horizontalDistance = (float)this.dragonfly.getDeltaMovement().horizontalDistance();
         if (horizontalDistance >= 0.01f) {
-            this.pitch = Mth.lerp(Mth.clamp(horizontalDistance, this.getMinPitch(), this.getMaxPitch()), this.getMinPitch(), this.getMaxPitch());
-            this.volume = Mth.lerp(Mth.clamp(horizontalDistance, 0.0f, 0.5f), 0.0f, 1.2f);
+            this.pitch = Mth.lerp(Math.clamp(horizontalDistance, this.getMinPitch(), this.getMaxPitch()), this.getMinPitch(), this.getMaxPitch());
+            this.volume = Mth.lerp(Math.clamp(horizontalDistance, 0.0f, 0.5f), 0.0f, 1.2f);
         } else {
             this.pitch = 0.0f;
             this.volume = 0.0f;

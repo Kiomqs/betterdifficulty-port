@@ -104,8 +104,8 @@ public class CrabModel extends NaturalistEntityModel<Crab> {
 		if (!(state instanceof CrabRenderer.CrabRenderState look) || look.portrait) {
 			return;
 		}
-		float eyeYaw = Mth.clamp(look.eyeYaw, -maxYaw, maxYaw);
-		float eyePitch = Mth.clamp(look.eyePitch, -maxPitch, maxPitch);
+		float eyeYaw = Math.clamp(look.eyeYaw, -maxYaw, maxYaw);
+		float eyePitch = Math.clamp(look.eyePitch, -maxPitch, maxPitch);
 		leftEye.xRot -= eyePitch;
 		leftEye.yRot -= eyeYaw;
 		if (rightEye != null) {

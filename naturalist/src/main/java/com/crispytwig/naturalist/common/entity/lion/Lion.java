@@ -488,7 +488,7 @@ public class Lion extends TamableAnimal implements SleepingAnimal, FollowingPet,
             if (g <= (double)(this.stopDistance * this.stopDistance)) {
                 this.navigation.stop();
                 LookControl lookControl = this.followingMob.getLookControl();
-                if (g <= (double)this.stopDistance || lookControl.getWantedX() == this.mob.getX() && lookControl.getWantedY() == this.mob.getY() && lookControl.getWantedZ() == this.mob.getZ()) {
+                if (g <= (double)this.stopDistance || lookControl.getWantedPosition().x == this.mob.getX() && lookControl.getWantedPosition().y == this.mob.getY() && lookControl.getWantedPosition().z == this.mob.getZ()) {
                     double h = this.followingMob.getX() - this.mob.getX();
                     double i = this.followingMob.getZ() - this.mob.getZ();
                     this.navigation.moveTo(this.mob.getX() - h, this.mob.getY(), this.mob.getZ() - i, this.speedModifier);

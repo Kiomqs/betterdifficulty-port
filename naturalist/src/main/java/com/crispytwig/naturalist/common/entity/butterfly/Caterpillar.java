@@ -188,7 +188,7 @@ public class Caterpillar extends ClimbingAnimal implements Catchable, DataDriven
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, @NotNull BlockState state, @NotNull BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, @NotNull BlockState state, @NotNull BlockPos pos) {
     }
 
     public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
@@ -259,7 +259,7 @@ public class Caterpillar extends ClimbingAnimal implements Catchable, DataDriven
                 if (level.getBlockEntity(caterpillar.blockPosition()) instanceof ChrysalisBlockEntity chrysalis) {
                     chrysalis.setCustomName(caterpillar.getCustomName());
                 }
-                level.playSound(null, caterpillar.blockPosition(), SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.7F, 0.9F + level.getRandom().nextFloat() * 0.2F);
+                level.playSound(null, caterpillar.blockPosition(), SoundEvents.GRASS.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 0.7F, 0.9F + level.getRandom().nextFloat() * 0.2F);
             }
         }
 

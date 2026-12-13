@@ -86,9 +86,9 @@ public class MeerkatModel extends NaturalistEntityModel<Meerkat> {
 
 		float aimYaw = baby ? 0.0F : entity.getAimYaw(partialTick);
 		float blend = baby ? 0.0F : entity.getLookoutBlend(partialTick);
-		float headYaw = Mth.clamp(netHeadYaw - aimYaw, -50.0F, 50.0F) * Mth.DEG_TO_RAD;
+		float headYaw = Math.clamp(netHeadYaw - aimYaw, -50.0F, 50.0F) * Mth.DEG_TO_RAD;
 		this.rotatePart(this.root, 0.0F, aimYaw * Mth.DEG_TO_RAD, 0.0F);
-		this.rotatePart(this.head, Mth.clamp(headPitch, -35.0F, 35.0F) * Mth.DEG_TO_RAD, (1.0F - blend) * headYaw, blend * headYaw);
+		this.rotatePart(this.head, Math.clamp(headPitch, -35.0F, 35.0F) * Mth.DEG_TO_RAD, (1.0F - blend) * headYaw, blend * headYaw);
 
 		this.awake.visible = !entity.isSleeping();
 		this.asleep.visible = entity.isSleeping();

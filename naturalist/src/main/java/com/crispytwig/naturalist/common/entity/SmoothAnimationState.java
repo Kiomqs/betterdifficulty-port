@@ -67,7 +67,7 @@ public class SmoothAnimationState extends AnimationState {
     @Override
     public void animateWhen(boolean condition, int tickCount) {
         this.factorOld = this.factor;
-        this.factor = Mth.clamp(this.factor + ((condition ? 1.0F : 0.0F) - this.factor) * this.lerpSpeed, 0.0F, 1.0F);
+        this.factor = Math.clamp(this.factor + ((condition ? 1.0F : 0.0F) - this.factor) * this.lerpSpeed, 0.0F, 1.0F);
         if (condition) {
             this.startIfStopped(tickCount);
         } else if (this.factor < STOP_THRESHOLD) {

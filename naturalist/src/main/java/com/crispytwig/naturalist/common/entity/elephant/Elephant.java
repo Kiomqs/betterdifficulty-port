@@ -631,8 +631,8 @@ public class Elephant extends TamableAnimal implements NeutralMob, IKMount, Data
 
         this.bannerLiftO = this.bannerLift;
         this.bannerSwingO = this.bannerSwing;
-        this.bannerLift += (Mth.clamp(liftTarget, -35.0F, 35.0F) - this.bannerLift) * 0.15F;
-        this.bannerSwing += (Mth.clamp(swingTarget, -20.0F, 20.0F) - this.bannerSwing) * 0.15F;
+        this.bannerLift += (Math.clamp(liftTarget, -35.0F, 35.0F) - this.bannerLift) * 0.15F;
+        this.bannerSwing += (Math.clamp(swingTarget, -20.0F, 20.0F) - this.bannerSwing) * 0.15F;
     }
 
     @Override

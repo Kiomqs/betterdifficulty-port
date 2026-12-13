@@ -103,14 +103,14 @@ public class SnailModel extends NaturalistEntityModel<Snail> {
 		Vec3 cameraDir = planeLen < 1.0E-4D ? forward : plane.normalize();
 
 		float eyeYaw = (float) Math.atan2(forward.cross(cameraDir).dot(normal), forward.dot(cameraDir)) - bodyYaw;
-		eyeYaw = Mth.clamp(Mth.wrapDegrees(eyeYaw * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD, -MAX_EYE_YAW, MAX_EYE_YAW);
-		float eyePitch = Mth.clamp((float) Math.atan2(toCamera.dot(normal), planeLen), -MAX_EYE_PITCH, MAX_EYE_PITCH);
+		eyeYaw = Math.clamp(Mth.wrapDegrees(eyeYaw * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD, -MAX_EYE_YAW, MAX_EYE_YAW);
+		float eyePitch = Math.clamp((float) Math.atan2(toCamera.dot(normal), planeLen), -MAX_EYE_PITCH, MAX_EYE_PITCH);
 		this.leftEye.xRot -= eyePitch;
 		this.leftEye.yRot -= eyeYaw;
 		this.rightEye.xRot -= eyePitch;
 		this.rightEye.yRot -= eyeYaw;
 
-		this.tail.xRot -= Mth.clamp(climbing.getTailLag(partialTick) * TAIL_STRENGTH, -TAIL_MAX, TAIL_MAX);
+		this.tail.xRot -= Math.clamp(climbing.getTailLag(partialTick) * TAIL_STRENGTH, -TAIL_MAX, TAIL_MAX);
 		this.tail.yRot -= (entity.getTailLookYaw(partialTick) - bodyLookYaw) * TAIL_LOOK_STRENGTH * Mth.DEG_TO_RAD;
 	}
 }

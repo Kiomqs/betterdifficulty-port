@@ -90,9 +90,9 @@ public class NaturalistRegistry {
     public static final DeferredHolder<Block, SnailEggBlock> SNAIL_EGGS = registerBlock("snail_eggs", SnailEggBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FROGSPAWN));
 
     public static final DeferredHolder<Item, Item> ANTLER = registerItem("antler", new Item.Properties());
-    public static final DeferredHolder<Block, GlowGoopBlock> GLOW_GOOP_BLOCK = registerBlockOnly("glow_goop", GlowGoopBlock::new, () -> BlockBehaviour.Properties.of().strength(0.5F).replaceable().noOcclusion().noCollision().lightLevel(GlowGoopBlock.LIGHT_EMISSION).sound(SoundType.HONEY_BLOCK));
+    public static final DeferredHolder<Block, GlowGoopBlock> GLOW_GOOP_BLOCK = registerBlockOnly("glow_goop", GlowGoopBlock::new, () -> BlockBehaviour.Properties.of().strength(0.5F).replaceable().noOcclusion().noCollision().lightLevel(GlowGoopBlock.LIGHT_EMISSION).sound(BlockSoundSets.HONEY_BLOCK));
     public static final DeferredHolder<Item, GlowGoopItem> GLOW_GOOP = registerItem("glow_goop", props -> new GlowGoopItem(GLOW_GOOP_BLOCK.get(), props), new Item.Properties().useItemDescriptionPrefix());
-    public static final DeferredHolder<Block, TeddyBearBlock> PLUSH_BEAR = registerBlock("plush_bear", TeddyBearBlock::new, () -> BlockBehaviour.Properties.of().strength(0.8f).sound(SoundType.WOOL).noOcclusion());
+    public static final DeferredHolder<Block, TeddyBearBlock> PLUSH_BEAR = registerBlock("plush_bear", TeddyBearBlock::new, () -> BlockBehaviour.Properties.of().strength(0.8f).sound(BlockSoundSets.WOOL).noOcclusion());
     public static final DeferredHolder<Item, Item> DUCK = registerItem("duck", new Item.Properties().food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.3F).build()));
     public static final DeferredHolder<Item, Item> COOKED_DUCK = registerItem("cooked_duck", new Item.Properties().food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6F).build()));
     public static final DeferredHolder<Item, Item> VENISON = registerItem("venison", new Item.Properties().food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.3F).build()));
@@ -129,7 +129,7 @@ public class NaturalistRegistry {
     public static final DeferredHolder<Item, Item> MUSIC_DISC_WILD_ONES = registerItem("music_disc_wild_ones", new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(WILD_ONES_SONG));
     public static final ResourceKey<JukeboxSong> DEATH_BY_HOGS_SONG = ResourceKey.create(Registries.JUKEBOX_SONG, Naturalist.location("death_by_hogs"));
     public static final DeferredHolder<Item, Item> MUSIC_DISC_DEATH_BY_HOGS = registerItem("music_disc_death_by_hogs", new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(DEATH_BY_HOGS_SONG));
-    public static final DeferredHolder<Block, ChrysalisBlock> CHRYSALIS_BLOCK = registerBlockOnly("chrysalis", ChrysalisBlock::new, () -> BlockBehaviour.Properties.of().randomTicks().strength(0.2F, 3.0F).sound(SoundType.GRASS).noOcclusion().noCollision().pushReaction(PushReaction.POPPED));
+    public static final DeferredHolder<Block, ChrysalisBlock> CHRYSALIS_BLOCK = registerBlockOnly("chrysalis", ChrysalisBlock::new, () -> BlockBehaviour.Properties.of().randomTicks().strength(0.2F, 3.0F).sound(BlockSoundSets.GRASS).noOcclusion().noCollision().pushReaction(PushReaction.POPPED));
     public static final DeferredHolder<Item, BlockItem> CHRYSALIS = registerItem("chrysalis", props -> new BlockItem(CHRYSALIS_BLOCK.get(), props), new Item.Properties().stacksTo(1).useBlockDescriptionPrefix());
     public static final DeferredHolder<Item, CaughtEntityItem> CATERPILLAR = registerItem("caterpillar", props -> new CaughtEntityItem(NaturalistEntityTypes.CATERPILLAR, NaturalistSoundEvents.SNAIL_FORWARD, props), new Item.Properties().stacksTo(1));
     public static final DeferredHolder<Item, CaughtEntityItem> BUTTERFLY = registerItem("butterfly", props -> new CaughtEntityItem(NaturalistEntityTypes.BUTTERFLY, NaturalistSoundEvents.BIRD_FLY, "tooltip.naturalist.", Butterfly.VARIANT_NAMES, props), new Item.Properties().stacksTo(1));
@@ -144,9 +144,9 @@ public class NaturalistRegistry {
     public static final DeferredHolder<Item, CaughtEntityItem> ENDERMITE = registerCaughtEntity("endermite", () -> EntityTypes.ENDERMITE);
     public static final DeferredHolder<Item, Item> SCORPION_POISON_GLAND = registerItem("scorpion_poison_gland", new Item.Properties());
     public static final DeferredHolder<Item, QueenAntItem> QUEEN_ANT = registerItem("queen_ant", QueenAntItem::new, new Item.Properties().stacksTo(1));
-    public static final DeferredHolder<Block, MeerkatWarrenBlock> MEERKAT_WARREN = registerBlock("meerkat_warren", MeerkatWarrenBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.GRASS).strength(0.6F).sound(SoundType.GRASS));
-    public static final DeferredHolder<Block, AntHillBlock> ANT_HILL = registerBlock("ant_hill", AntHillBlock::new, () -> BlockBehaviour.Properties.of().strength(0.5F, 0.2F).sound(SoundType.ROOTED_DIRT).randomTicks());
-    public static final DeferredHolder<Block, SnailShellBlock> SNAIL_SHELL_BLOCK = registerBlockOnly("snail_shell", SnailShellBlock::new, () -> BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.CORAL_BLOCK).noOcclusion().pushReaction(PushReaction.POPPED));
+    public static final DeferredHolder<Block, MeerkatWarrenBlock> MEERKAT_WARREN = registerBlock("meerkat_warren", MeerkatWarrenBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.GRASS).strength(0.6F).sound(BlockSoundSets.GRASS));
+    public static final DeferredHolder<Block, AntHillBlock> ANT_HILL = registerBlock("ant_hill", AntHillBlock::new, () -> BlockBehaviour.Properties.of().strength(0.5F, 0.2F).sound(BlockSoundSets.ROOTED_DIRT).randomTicks());
+    public static final DeferredHolder<Block, SnailShellBlock> SNAIL_SHELL_BLOCK = registerBlockOnly("snail_shell", SnailShellBlock::new, () -> BlockBehaviour.Properties.of().strength(0.5F).sound(BlockSoundSets.CORAL_BLOCK).noOcclusion().pushReaction(PushReaction.POPPED));
     public static final DeferredHolder<Item, BlockItem> SNAIL_SHELL = registerItem("snail_shell", props -> new BlockItem(SNAIL_SHELL_BLOCK.get(), props), new Item.Properties().useBlockDescriptionPrefix().component(DataComponents.CUSTOM_DATA, SnailShellBlock.colorData(DyeColor.BROWN)));
     public static final DeferredHolder<Item, SnailItem> SNAIL = registerItem("snail", props -> new SnailItem(NaturalistEntityTypes.SNAIL, NaturalistSoundEvents.SNAIL_FORWARD, props), new Item.Properties().stacksTo(1));
     public static final DeferredHolder<Item, NaturalistBucketItem> STARFISH_BUCKET = registerItem("starfish_bucket", props -> new NaturalistBucketItem(NaturalistEntityTypes.STARFISH.get(), Fluids.WATER, SoundEvents.BUCKET_EMPTY_FISH, props, false, "color.minecraft.", Starfish.VARIANT_NAMES), new Item.Properties().stacksTo(1));
@@ -192,8 +192,8 @@ public class NaturalistRegistry {
     public static final DeferredHolder<Block, StairBlock> SMOOTH_SHELLSTONE_STAIRS = registerBlock("smooth_shellstone_stairs", props -> new StairBlock(SMOOTH_SHELLSTONE.get().defaultBlockState(), props), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SANDSTONE));
     public static final DeferredHolder<Block, SlabBlock> SMOOTH_SHELLSTONE_SLAB = registerBlock("smooth_shellstone_slab", SlabBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SANDSTONE));
     public static final DeferredHolder<Block, WallBlock> SMOOTH_SHELLSTONE_WALL = registerBlock("smooth_shellstone_wall", WallBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SANDSTONE));
-    public static final DeferredHolder<Block, Block> PEARL_BLOCK = registerBlock("pearl_block", Block::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(2.0F).requiresCorrectToolForDrops().sound(SoundType.CALCITE));
-    public static final DeferredHolder<Block, Block> PEARL_BRICKS = registerBlock("pearl_bricks", Block::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(2.0F).requiresCorrectToolForDrops().sound(SoundType.CALCITE));
+    public static final DeferredHolder<Block, Block> PEARL_BLOCK = registerBlock("pearl_block", Block::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(2.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.CALCITE));
+    public static final DeferredHolder<Block, Block> PEARL_BRICKS = registerBlock("pearl_bricks", Block::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(2.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.CALCITE));
 
     public static final DeferredHolder<Item, SpawnEggItem> ALLIGATOR_SPAWN_EGG = registerSpawnEgg("alligator_spawn_egg", NaturalistEntityTypes.ALLIGATOR);
     public static final DeferredHolder<Item, SpawnEggItem> ANGLERFISH_SPAWN_EGG = registerSpawnEgg("anglerfish_spawn_egg", NaturalistEntityTypes.ANGLERFISH);
@@ -269,7 +269,16 @@ public class NaturalistRegistry {
     }
 
     private static <T extends Item> DeferredHolder<Item, T> registerItem(String name, Function<Item.Properties, T> factory, Item.Properties properties) {
-        return ITEMS.register(name, () -> factory.apply(properties.setId(itemKey(name))));
+        return ITEMS.register(name, () -> {
+            if (name.endsWith("_bucket")) {
+                properties.dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.FILLED_BUCKET);
+            } else if (name.equals("duck_egg")) {
+                properties.dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.DEFAULT_PROJECTILE);
+            } else if (name.equals("snail") || name.equals("butterfly") || name.equals("crab")) {
+                properties.dispensed(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DISPENSE_BEHAVIOR, Naturalist.location(name)));
+            }
+            return factory.apply(properties.setId(itemKey(name)));
+        });
     }
 
     private static DeferredHolder<Item, CaughtEntityItem> registerCaughtEntity(String name, Supplier<? extends EntityType<?>> type) {
@@ -279,7 +288,7 @@ public class NaturalistRegistry {
     }
 
     private static <T extends Mob> DeferredHolder<Item, SpawnEggItem> registerSpawnEgg(String name, Supplier<EntityType<T>> type) {
-        return ITEMS.register(name, () -> new SpawnEggItem(new Item.Properties().setId(itemKey(name)).spawnEgg(type.get())));
+        return ITEMS.register(name, () -> new SpawnEggItem(new Item.Properties().setId(itemKey(name)).spawns(type.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG)));
     }
 
     private static <T extends Block> DeferredHolder<Block, T> registerBlock(String name, Function<BlockBehaviour.Properties, T> factory, Supplier<BlockBehaviour.Properties> properties) {
@@ -293,6 +302,6 @@ public class NaturalistRegistry {
     }
 
     private static DeferredHolder<Block, StarfishBlock> registerStarfishBlock(String name) {
-        return registerBlock(name, StarfishBlock::new, () -> BlockBehaviour.Properties.of().noCollision().instabreak().sound(SoundType.WET_GRASS).noOcclusion().pushReaction(PushReaction.POPPED));
+        return registerBlock(name, StarfishBlock::new, () -> BlockBehaviour.Properties.of().noCollision().instabreak().sound(BlockSoundSets.WET_GRASS).noOcclusion().pushReaction(PushReaction.POPPED));
     }
 }

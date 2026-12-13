@@ -1,5 +1,9 @@
 package com.crispytwig.naturalist;
 
+import com.crispytwig.naturalist.common.dispenser.SpawnEntityDispenseBehavior;
+import com.crispytwig.naturalist.common.dispenser.ReleaseCaughtDispenseBehavior;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.mojang.logging.LogUtils;
 import com.crispytwig.naturalist.common.compat.fieldguide.FieldGuidePlugin;
 import com.crispytwig.naturalist.platform.Services;
@@ -73,9 +77,6 @@ import com.crispytwig.naturalist.common.item.CaughtEntityItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -262,74 +263,7 @@ public final class Naturalist {
     }
 
     public static void registerDispenserBehaviors() {
-        DispenserBlock.registerProjectileBehavior(NaturalistRegistry.DUCK_EGG.get());
-
-        DispenseItemBehavior bucketDispenseBehavior = new DefaultDispenseItemBehavior() {
-            private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
-
-            public @NotNull ItemStack execute(@NotNull BlockSource source, ItemStack stack) {
-                BlockPos blockPos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
-                Level level = source.level();
-                if (stack.getItem() instanceof DispensibleContainerItem dispensibleContainerItem) {
-                    if (dispensibleContainerItem.emptyContents(null, level, blockPos, null)) {
-                        dispensibleContainerItem.checkExtraContent(null, level, stack, blockPos);
-                        return new ItemStack(Items.BUCKET);
-                    }
-                }
-                return this.defaultDispenseItemBehavior.dispense(source, stack);
-            }
-        };
-        DispenserBlock.registerBehavior(NaturalistRegistry.BASS_BUCKET.get(), bucketDispenseBehavior);
-        DispenserBlock.registerBehavior(NaturalistRegistry.CATFISH_BUCKET.get(), bucketDispenseBehavior);
-        DispenserBlock.registerBehavior(NaturalistRegistry.STARFISH_BUCKET.get(), bucketDispenseBehavior);
-        DispenserBlock.registerBehavior(NaturalistRegistry.GIANT_ISOPOD_BUCKET.get(), bucketDispenseBehavior);
-        DispenserBlock.registerBehavior(NaturalistRegistry.JELLYFISH_BUCKET.get(), bucketDispenseBehavior);
-        DispenserBlock.registerBehavior(NaturalistRegistry.ANGLERFISH_BUCKET.get(), bucketDispenseBehavior);
-        DispenserBlock.registerBehavior(NaturalistRegistry.RAY_BUCKET.get(), bucketDispenseBehavior);
-        DispenserBlock.registerBehavior(NaturalistRegistry.CLAM_BUCKET.get(), bucketDispenseBehavior);
-        DispenserBlock.registerBehavior(NaturalistRegistry.MANATEE_BUCKET.get(), bucketDispenseBehavior);
-        DispenserBlock.registerBehavior(NaturalistRegistry.WHALE_SHARK_BUCKET.get(), bucketDispenseBehavior);
-        DispenserBlock.registerBehavior(NaturalistRegistry.SEAHORSE_BUCKET.get(), bucketDispenseBehavior);
-
-        DispenserBlock.registerBehavior(NaturalistRegistry.SNAIL.get(), new DefaultDispenseItemBehavior() {
-            public @NotNull ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
-                Direction direction = source.state().getValue(DispenserBlock.FACING);
-                BlockPos blockPos = source.pos().relative(direction);
-                ServerLevel serverLevel = source.level();
-
-                EntityType<Snail> entityType = NaturalistEntityTypes.SNAIL.get();
-                if (entityType.spawn(serverLevel, blockPos, EntitySpawnReason.DISPENSER) != null) {
-                    stack.shrink(1);
-                }
-                return stack;
-            }
-        });
-
-        DispenserBlock.registerBehavior(NaturalistRegistry.BUTTERFLY.get(), new DefaultDispenseItemBehavior() {
-            public @NotNull ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
-                Direction direction = source.state().getValue(DispenserBlock.FACING);
-                BlockPos blockPos = source.pos().relative(direction);
-                ServerLevel serverLevel = source.level();
-
-                EntityType<Butterfly> entityType = NaturalistEntityTypes.BUTTERFLY.get();
-                if (entityType.spawn(serverLevel, blockPos, EntitySpawnReason.DISPENSER) != null) {
-                    stack.shrink(1);
-                }
-                return stack;
-            }
-        });
-
-        DispenserBlock.registerBehavior(NaturalistRegistry.CRAB.get(), new DefaultDispenseItemBehavior() {
-            public @NotNull ItemStack execute(@NotNull BlockSource source, @NotNull ItemStack stack) {
-                Direction direction = source.state().getValue(DispenserBlock.FACING);
-                BlockPos blockPos = source.pos().relative(direction);
-                Level level = source.level();
-                if (stack.getItem() instanceof CaughtEntityItem caughtMobItem) {
-                    caughtMobItem.checkExtraContent(null, level, stack, blockPos);
-                    stack.shrink(1);
-                }
-                return stack;
-            }
-        });
+        Registry.register(BuiltInRegistries.DISPENSE_BEHAVIOR_TYPE, location("spawn_entity"), SpawnEntityDispenseBehavior.MAP_CODEC);
+        Registry.register(BuiltInRegistries.DISPENSE_BEHAVIOR_TYPE, location("release_caught"), ReleaseCaughtDispenseBehavior.MAP_CODEC);
     }
 }

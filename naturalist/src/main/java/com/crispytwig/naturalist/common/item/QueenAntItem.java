@@ -41,7 +41,7 @@ public class QueenAntItem extends Item {
             return InteractionResult.SUCCESS;
         }
         AntHillFeature.placeSmallHill(serverLevel, base, serverLevel.getRandom(), player != null ? player.getUUID() : null);
-        serverLevel.playSound(null, base, SoundEvents.ROOTED_DIRT_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        serverLevel.playSound(null, base, SoundEvents.ROOTED_DIRT.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 1.0F);
         if (player == null || !player.getAbilities().instabuild) {
             context.getItemInHand().shrink(1);
         }

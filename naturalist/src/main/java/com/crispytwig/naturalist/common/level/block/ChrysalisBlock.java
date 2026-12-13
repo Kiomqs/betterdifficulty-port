@@ -66,7 +66,7 @@ public class ChrysalisBlock extends HorizontalDirectionalBlock implements Entity
         } else {
             Component customName = level.getBlockEntity(pos) instanceof ChrysalisBlockEntity chrysalis ? chrysalis.getCustomName() : null;
             level.removeBlock(pos, false);
-            level.playSound(null, pos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
+            level.playSound(null, pos, SoundEvents.WOOD.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
             level.levelEvent(2001, pos, Block.getId(state));
             Butterfly butterfly = NaturalistEntityTypes.BUTTERFLY.get().create(level, EntitySpawnReason.TRIGGERED);
             if (butterfly != null) {

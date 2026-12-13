@@ -50,11 +50,11 @@ public class ElephantInventoryMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInventory, 9 + col + row * 9, 8 + col * 18, 122 + row * 18));
+                this.addSlot(new Slot(playerInventory, 9 + col + row * 9, 8 + col * 18, 122 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 180));
+            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 180, Slot.Section.HOTBAR));
         }
     }
 
@@ -120,7 +120,7 @@ public class ElephantInventoryMenu extends AbstractContainerMenu {
 
     private class ChestSlot extends Slot {
         ChestSlot(Container container, int index, int x, int y) {
-            super(container, index, x, y);
+            super(container, index, x, y, Slot.Section.CONTAINER);
         }
 
         @Override
@@ -138,7 +138,7 @@ public class ElephantInventoryMenu extends AbstractContainerMenu {
         private final Predicate<ItemStack> filter;
 
         RestrictedSlot(Container container, int index, int x, Predicate<ItemStack> filter) {
-            super(container, index, x, 90);
+            super(container, index, x, 90, Slot.Section.EQUIPMENT);
             this.filter = filter;
         }
 

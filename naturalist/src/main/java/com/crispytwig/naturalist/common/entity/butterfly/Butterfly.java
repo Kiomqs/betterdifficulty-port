@@ -79,7 +79,6 @@ public class Butterfly extends NaturalistAnimal implements Catchable, DataDriven
         this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.WATER_BORDER, 16.0F);
-        this.setPathfindingMalus(PathType.COCOA, -1.0F);
         this.setPathfindingMalus(PathType.FENCE, -1.0F);
     }
 
@@ -250,7 +249,7 @@ public class Butterfly extends NaturalistAnimal implements Catchable, DataDriven
     }
 
     @Override
-    protected boolean canBeABaby() {
+    public boolean canBeABaby() {
         return false;
     }
     //endregion
@@ -300,7 +299,7 @@ public class Butterfly extends NaturalistAnimal implements Catchable, DataDriven
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, @NotNull BlockState state, @NotNull BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, @NotNull BlockState state, @NotNull BlockPos pos) {
     }
 
     public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {

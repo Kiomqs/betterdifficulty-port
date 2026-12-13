@@ -1,0 +1,6 @@
+[
+  {
+    "type": "naturalist:spawn_entity",
+    "entity_type": "naturalist:snail"
+  }
+]

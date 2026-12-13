@@ -102,6 +102,6 @@ public class SnailEggBlock extends Block {
 
     private double getRandomSnailPositionOffset(@NotNull RandomSource random) {
         double d = HITBOX_WIDTH / 2.0F;
-        return Mth.clamp(random.nextDouble(), d, 1.0 - d);
+        return Math.clamp(random.nextDouble(), d, 1.0 - d);
     }
 }

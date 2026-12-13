@@ -151,7 +151,7 @@ public class MeerkatWarrenBlockEntity extends BlockEntity {
     }
 
     private static void playBurrowEffects(ServerLevel level, BlockPos pos) {
-        level.playSound(null, pos, SoundEvents.GRASS_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, pos, SoundEvents.GRASS.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     @Override

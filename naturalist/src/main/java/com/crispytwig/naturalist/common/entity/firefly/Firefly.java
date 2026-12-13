@@ -62,7 +62,6 @@ public class Firefly extends NaturalistAnimal implements DataDrivenVariantAnimal
         this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.WATER_BORDER, 16.0F);
-        this.setPathfindingMalus(PathType.COCOA, -1.0F);
         this.setPathfindingMalus(PathType.FENCE, -1.0F);
     }
 
@@ -194,7 +193,7 @@ public class Firefly extends NaturalistAnimal implements DataDrivenVariantAnimal
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, @NotNull BlockState state, @NotNull BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, @NotNull BlockState state, @NotNull BlockPos pos) {
     }
 
     @Override

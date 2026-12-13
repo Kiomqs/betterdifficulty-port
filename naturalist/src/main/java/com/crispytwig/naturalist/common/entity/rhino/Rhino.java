@@ -418,7 +418,7 @@ public class Rhino extends NaturalistAnimal implements DataDrivenVariantAnimal {
                     DamageSource damageSource = livingEntity.damageSources().mobAttack(this.mob);
                     float damage = (float) this.mob.getAttributeValue(Attributes.ATTACK_DAMAGE);
                     livingEntity.hurtServer(serverLevel, damageSource, damage);
-                    float speed = Mth.clamp(this.mob.getSpeed() * 1.65f, 0.2f, 3.0f);
+                    float speed = Math.clamp(this.mob.getSpeed() * 1.65f, 0.2f, 3.0f);
                     float shieldBlockModifier = NaturalistAnimal.isBlockedByItem(livingEntity, damageSource, 1.0F) ? 0.5f : 1.0f;
                     livingEntity.knockback(shieldBlockModifier * speed * 2.0D, this.chargeDirection.x(), this.chargeDirection.z(), damageSource, damage);
                     double knockbackResistance = Math.max(0.0, 1.0 - livingEntity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));

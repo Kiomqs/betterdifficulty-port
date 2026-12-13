@@ -20,7 +20,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -91,7 +90,7 @@ public class AntHillBlock extends Block implements EntityBlock {
         if (level instanceof ServerLevel serverLevel) {
             int workers = state.getValue(WORKERS);
             UUID owner = getOwner(serverLevel, pos);
-            serverLevel.playSound(null, pos, SoundType.AZALEA.getBreakSound(), SoundSource.BLOCKS, 0.9F, 1.0F);
+            serverLevel.playSound(null, pos, net.minecraft.sounds.SoundEvents.AZALEA.breakSound().orElseThrow().value(), SoundSource.BLOCKS, 0.9F, 1.0F);
             if (workers > 0 || state.getValue(HAS_QUEEN)) {
                 spawnPoofParticles(serverLevel, pos);
             }

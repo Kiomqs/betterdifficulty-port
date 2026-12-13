@@ -86,8 +86,8 @@ public class OstrichModel extends NaturalistEntityModel<Ostrich> implements Seat
 		this.animateSmooth(entity.runAnimationState, OstrichAnimation.OSTRICH_RUN_B_1, ageInTicks, partialTick, movementAnimationSpeed(entity, limbSwingAmount, 2.0F, 1.0D));
 
 		if (entity.isVehicle() && entity.getControllingPassenger() instanceof Player player) {
-			this.skull.xRot += Mth.clamp(player.getXRot(), -30.0F, 60.0F) * Mth.DEG_TO_RAD;
-			this.skull.yRot += Mth.clamp(Mth.wrapDegrees(player.yHeadRot - entity.yBodyRot), -60.0F, 60.0F) * Mth.DEG_TO_RAD;
+			this.skull.xRot += Math.clamp(player.getXRot(), -30.0F, 60.0F) * Mth.DEG_TO_RAD;
+			this.skull.yRot += Math.clamp(Mth.wrapDegrees(player.yHeadRot - entity.yBodyRot), -60.0F, 60.0F) * Mth.DEG_TO_RAD;
 		} else if (entity.isBaby() || !entity.canHide()) {
 			applyHeadLook(this.skull, netHeadYaw, headPitch);
 		}

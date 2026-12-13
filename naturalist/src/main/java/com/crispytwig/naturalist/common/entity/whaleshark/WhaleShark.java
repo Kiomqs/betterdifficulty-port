@@ -330,7 +330,7 @@ public class WhaleShark extends BucketableAquaticAnimal {
         this.bodyTilt.tick(this);
         this.swimAnimationState.animateWhen(true, this.tickCount);
         this.swimAmplitudeO = this.swimAmplitude;
-        this.swimAmplitude += (Mth.clamp(0.35F + (float) Mth.length(this.getX() - this.xo, this.getZ() - this.zo) * 110.0F + (float) Math.abs(this.getY() - this.yo) * 2.0F, 0.35F, 1.3F) - this.swimAmplitude) * (1.0F - (float) Math.exp(-0.1F));
+        this.swimAmplitude += (Math.clamp(0.35F + (float) Mth.length(this.getX() - this.xo, this.getZ() - this.zo) * 110.0F + (float) Math.abs(this.getY() - this.yo) * 2.0F, 0.35F, 1.3F) - this.swimAmplitude) * (1.0F - (float) Math.exp(-0.1F));
 
         float animationSpeed = this.bodyTilt.animSpeed.get(1.0F);
         if (animationSpeed > 0.7F ? !this.mouthOpen : animationSpeed < 0.5F && this.mouthOpen) {

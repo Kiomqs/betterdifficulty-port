@@ -454,7 +454,7 @@ public class GreatWhiteShark extends Animal implements MultipartMob, HuntingAnim
         Vec3 movement = this.getDeltaMovement();
         if (this.isInWater() && movement.horizontalDistance() > 0.01D) {
             targetPitch = -((float) (Mth.atan2(movement.y, movement.horizontalDistance()) * Mth.RAD_TO_DEG));
-            targetPitch = Mth.clamp(targetPitch, -MAX_TILT, MAX_TILT);
+            targetPitch = Math.clamp(targetPitch, -MAX_TILT, MAX_TILT);
         }
         this.xBodyRot += (targetPitch - this.xBodyRot) * 0.1F;
         this.chain.tick(this.yBodyRot, this.xBodyRot, targetPitch);

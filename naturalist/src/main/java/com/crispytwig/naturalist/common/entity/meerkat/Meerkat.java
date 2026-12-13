@@ -297,8 +297,11 @@ public class Meerkat extends TamableAnimal implements FollowingPet, Catchable, H
     }
 
     @Override
-    public boolean canBeAffected(@NotNull MobEffectInstance effect) {
-        return !effect.is(MobEffects.POISON) && super.canBeAffected(effect);
+    public boolean addEffect(@NotNull MobEffectInstance effect, net.minecraft.world.entity.Entity source) {
+        if (effect.is(MobEffects.POISON)) {
+            return false;
+        }
+        return super.addEffect(effect, source);
     }
 
     @Override
@@ -629,7 +632,7 @@ public class Meerkat extends TamableAnimal implements FollowingPet, Catchable, H
     }
 
     private float threatCloseness(double distance) {
-        return Mth.clamp((float) ((distance - PANIC_RADIUS) / (ALERT_RADIUS - PANIC_RADIUS)), 0.0F, 1.0F);
+        return Math.clamp((float) ((distance - PANIC_RADIUS) / (ALERT_RADIUS - PANIC_RADIUS)), 0.0F, 1.0F);
     }
 
     private int chirpInterval(double distance) {
@@ -654,7 +657,7 @@ public class Meerkat extends TamableAnimal implements FollowingPet, Catchable, H
         }
         float targetYaw = (float) (Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);
         this.entityData.set(ALERT_YAW, Math.floorMod(Math.round(targetYaw), 360));
-        float yaw = this.getYRot() + Mth.clamp(Mth.wrapDegrees(targetYaw - this.getYRot()), -14.0F, 14.0F);
+        float yaw = this.getYRot() + Math.clamp(Mth.wrapDegrees(targetYaw - this.getYRot()), -14.0F, 14.0F);
         this.setYRot(yaw);
         this.setYBodyRot(yaw);
         this.setYHeadRot(yaw);

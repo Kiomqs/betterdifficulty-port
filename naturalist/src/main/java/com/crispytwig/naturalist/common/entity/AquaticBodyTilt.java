@@ -71,7 +71,7 @@ public class AquaticBodyTilt {
         float yaw = entity.yBodyRot;
 
         Speed speed = this.settings.speed();
-        float speedTarget = Mth.clamp(speed.min() + (float) Mth.length(entity.getX() - entity.xo, entity.getZ() - entity.zo) * TICKS_PER_SECOND * speed.groundGain() + Math.abs(verticalSpeed) * speed.verticalGain(), speed.min(), speed.max()) * speed.scale();
+        float speedTarget = Math.clamp(speed.min() + (float) Mth.length(entity.getX() - entity.xo, entity.getZ() - entity.zo) * TICKS_PER_SECOND * speed.groundGain() + Math.abs(verticalSpeed) * speed.verticalGain(), speed.min(), speed.max()) * speed.scale();
         if (!this.initialized) {
             this.initialized = true;
             this.animSpeed.set(speedTarget);
@@ -80,15 +80,15 @@ public class AquaticBodyTilt {
         this.animSpeed.approach(speedTarget, blend(speed.rate()));
 
         Pitching pitching = this.settings.pitching();
-        this.pitch.approach(wet * Mth.clamp(-verticalSpeed * pitching.gain(), -pitching.max(), pitching.max()), blend(pitching.rate()));
+        this.pitch.approach(wet * Math.clamp(-verticalSpeed * pitching.gain(), -pitching.max(), pitching.max()), blend(pitching.rate()));
         this.tailPitchSmooth += (this.pitch.value - this.tailPitchSmooth) * blend(pitching.tailRate());
-        this.tailPitch.set(Mth.clamp(-(this.pitch.value - this.tailPitchSmooth) * pitching.tailGain(), -pitching.maxTail(), pitching.maxTail()));
+        this.tailPitch.set(Math.clamp(-(this.pitch.value - this.tailPitchSmooth) * pitching.tailGain(), -pitching.maxTail(), pitching.maxTail()));
 
         Turning turning = this.settings.turning();
         float yawLead = Mth.wrapDegrees(yaw - this.yawSmooth);
         this.yawSmooth += yawLead * blend(turning.yawRate());
         this.turnYaw.set(Mth.wrapDegrees(this.yawSmooth - yaw));
-        this.roll.approach(wet * Mth.clamp(yawLead * turning.rollGain(), -turning.maxRoll(), turning.maxRoll()), blend(turning.rollRate()));
+        this.roll.approach(wet * Math.clamp(yawLead * turning.rollGain(), -turning.maxRoll(), turning.maxRoll()), blend(turning.rollRate()));
 
         this.approachYaw(this.headYaw, yawLead, this.settings.head());
         this.approachYaw(this.bodyYaw, -yawLead, this.settings.body());

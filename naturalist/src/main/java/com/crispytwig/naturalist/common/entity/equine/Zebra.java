@@ -35,7 +35,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import com.crispytwig.naturalist.common.entity.SmoothAnimationState;
@@ -204,10 +204,10 @@ public class Zebra extends AbstractChestedHorse implements DataDrivenVariantAnim
     }
 
     @Override
-    protected void playGallopSound(@NotNull SoundType soundType) {
-        super.playGallopSound(soundType);
+    protected void playGallopSound(@NotNull BlockSoundSet soundSet) {
+        super.playGallopSound(soundSet);
         if (this.random.nextInt(10) == 0) {
-            this.playSound(NaturalistSoundEvents.ZEBRA_BREATHE.get(), soundType.getVolume() * 0.6f, soundType.getPitch());
+            this.playSound(NaturalistSoundEvents.ZEBRA_BREATHE.get(), soundSet.volume() * 0.6f, soundSet.pitch());
         }
     }
 
@@ -216,10 +216,6 @@ public class Zebra extends AbstractChestedHorse implements DataDrivenVariantAnim
         this.playSound(NaturalistSoundEvents.ZEBRA_JUMP.get(), 0.4F, 1.0F);
     }
 
-    @Override
-    protected void playChestEquipsSound() {
-        this.playSound(SoundEvents.MULE_CHEST, 1.0f, (this.random.nextFloat() - this.random.nextFloat()) * 0.2f + 1.0f);
-    }
 
     static class ZebraAvoidPlayersGoal extends AvoidEntityGoal<Player> {
         private final Zebra zebra;

@@ -67,7 +67,7 @@ public class MobPart extends Entity {
     public static void pushEntities(Mob parent, MobPart[] parts) {
         for (MobPart part : parts) {
             for (Entity entity : parent.level().getEntities(part, part.getBoundingBox(),
-                    e -> !e.is(parent) && !(e instanceof MobPart) && e.isPushable())) {
+                    e -> e != parent && !(e instanceof MobPart) && e.isPushable())) {
                 part.push(entity);
             }
         }
@@ -124,10 +124,6 @@ public class MobPart extends Entity {
         return !this.isRemoved();
     }
 
-    @Override
-    public boolean is(@NotNull Entity entity) {
-        return this == entity || this.parent == entity;
-    }
 
     @Override
     public boolean hurtServer(@NotNull ServerLevel level, @NotNull DamageSource source, float amount) {

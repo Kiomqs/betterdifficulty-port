@@ -285,7 +285,7 @@ public class Hippo extends TamableAnimal implements FollowingPet, DataDrivenVari
                     ((ServerLevel)level()).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MELON.defaultBlockState()), this.getX() + Math.cos(yRot), this.getY() + 0.6, this.getZ() + Math.sin(yRot), 100, this.getBbWidth() / 4.0F, this.getBbHeight() / 4.0F, this.getBbWidth() / 4.0F, 0.05D);
                     ((ServerLevel)level()).sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.MELON_SLICE), this.getX() + Math.cos(yRot), this.getY() + 0.6, this.getZ() + Math.sin(yRot), 100, this.getBbWidth() / 4.0F, this.getBbHeight() / 4.0F, this.getBbWidth() / 4.0F, 0.05D);
                     this.playSound(SoundEvents.HORSE_EAT);
-                    this.playSound(SoundEvents.WOOD_BREAK);
+                    this.playSound(SoundEvents.WOOD.breakSound().orElseThrow().value());
                     this.usePlayerItem(player, hand, itemStack);
                     this.setInLove(player);
                 }

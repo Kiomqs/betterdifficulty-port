@@ -11,7 +11,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.EnumSet;
@@ -99,9 +98,9 @@ public class WolfDigOutMoleGoal extends Goal {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, this.ground), x, y, z, 12, 0.2D, 0.05D, 0.2D, 0.15D);
         }
         if (this.digTicks % 4 == 0) {
-            SoundType soundType = this.ground.getSoundType();
-            float pitch = soundType.getPitch() * (0.7F + this.wolf.getRandom().nextFloat() * 0.2F);
-            level.playSound(null, x, y, z, soundType.getHitSound(), SoundSource.NEUTRAL, 0.9F, pitch);
+            net.minecraft.world.level.block.sounds.BlockSoundSet soundSet = this.ground.getSounds(level);
+            float pitch = soundSet.pitch() * (0.7F + this.wolf.getRandom().nextFloat() * 0.2F);
+            soundSet.hitSound().ifPresent(sound -> level.playSound(null, x, y, z, sound.value(), SoundSource.NEUTRAL, 0.9F, pitch));
         }
     }
 }

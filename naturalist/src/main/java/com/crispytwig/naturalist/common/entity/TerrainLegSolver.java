@@ -73,7 +73,7 @@ public class TerrainLegSolver {
             this.prevHeight = this.height;
             double x = entity.getX() + sideX * this.side + forwardX * this.forward;
             double z = entity.getZ() + sideZ * this.side + forwardZ * this.forward;
-            this.height = Mth.clamp(this.settle(entity, x, entity.getY() - 1, z, this.height), -this.range * scale, this.range * scale);
+            this.height = Math.clamp(this.settle(entity, x, entity.getY() - 1, z, this.height), -this.range * scale, this.range * scale);
         }
 
         private float settle(LivingEntity entity, double x, double y, double z, float height) {

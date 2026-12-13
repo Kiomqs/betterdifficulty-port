@@ -60,12 +60,12 @@ public class HedgehogItem extends CaughtEntityItem {
 
     @Override
     public int getBarWidth(@NotNull ItemStack stack) {
-        return Math.round(13.0F * Mth.clamp(getStoredHealth(stack) / MAX_HEALTH, 0.0F, 1.0F));
+        return Math.round(13.0F * Math.clamp(getStoredHealth(stack) / MAX_HEALTH, 0.0F, 1.0F));
     }
 
     @Override
     public int getBarColor(@NotNull ItemStack stack) {
-        return Mth.hsvToRgb(Mth.clamp(getStoredHealth(stack) / MAX_HEALTH, 0.0F, 1.0F) / 3.0F, 1.0F, 1.0F);
+        return Mth.hsvToRgb(Math.clamp(getStoredHealth(stack) / MAX_HEALTH, 0.0F, 1.0F) / 3.0F, 1.0F, 1.0F);
     }
 
     @Override

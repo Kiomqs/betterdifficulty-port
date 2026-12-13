@@ -50,7 +50,7 @@ public abstract class NaturalistAnimal extends Animal {
     public static void leaveWater(Mob mob) {
         Path path = mob.getNavigation().getPath();
         if (!mob.level().isClientSide() && mob.getNavigation().isInProgress() && mob.isInWater() && path != null) {
-            int nodeIndex = Mth.clamp(path.getNextNodeIndex(), 0, path.getNodeCount() - 1);
+            int nodeIndex = Math.clamp(path.getNextNodeIndex(), 0, path.getNodeCount() - 1);
             if (mob.level().getFluidState(path.getNodePos(nodeIndex)).isEmpty()) {
                 Vec3 look = mob.getLookAngle();
                 mob.addDeltaMovement(new Vec3(look.x() * 0.025, 0.05, look.z() * 0.025));
@@ -87,7 +87,8 @@ public abstract class NaturalistAnimal extends Animal {
 
     public static SoundEvent eatingSound(ItemStack stack) {
         Consumable consumable = stack.get(DataComponents.CONSUMABLE);
-        return (consumable != null ? consumable.sound() : SoundEvents.GENERIC_EAT).value();
+        net.minecraft.core.Holder<SoundEvent> sound = consumable != null ? consumable.sound().orElse(SoundEvents.GENERIC_EAT) : SoundEvents.GENERIC_EAT;
+        return sound.value();
     }
 
     public static double babyKnockbackStrength(LivingEntity entity, double strength) {
@@ -111,6 +112,6 @@ public abstract class NaturalistAnimal extends Animal {
             vectorTo = new Vec3(vectorTo.x, 0.0, vectorTo.z).normalize();
             angle = Math.acos(vectorTo.dot(viewVector));
         }
-        return blocksAttacks.resolveBlockedDamage(source, damage, angle) > 0.0F;
+        return blocksAttacks.resolveBlockedDamage(source, damage, angle).map(blocked -> blocked > 0.0F).orElse(false);
     }
 }

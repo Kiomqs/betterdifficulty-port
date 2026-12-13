@@ -51,10 +51,10 @@ public class FishSwimTilt {
             double dz = entity.getZ() - entity.zo;
             double horizontal = Math.sqrt(dx * dx + dz * dz);
             double speed = Math.sqrt(horizontal * horizontal + dy * dy);
-            float speedFactor = (float) Mth.clamp((speed - PITCH_MIN) / (PITCH_MAX - PITCH_MIN), 0.0D, 1.0D);
+            float speedFactor = (float) Math.clamp((speed - PITCH_MIN) / (PITCH_MAX - PITCH_MIN), 0.0D, 1.0D);
             if (speedFactor > 0.0F) {
                 float angle = (float) (-(Mth.atan2(dy, horizontal) * (180.0D / Math.PI)));
-                target = Mth.clamp(angle, -PITCH_CLAMP, PITCH_CLAMP) * speedFactor;
+                target = Math.clamp(angle, -PITCH_CLAMP, PITCH_CLAMP) * speedFactor;
             }
         }
         this.swimPitch += (target - this.swimPitch) * PITCH_LERP;

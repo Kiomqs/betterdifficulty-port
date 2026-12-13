@@ -54,7 +54,7 @@ public class BodyChain {
             this.segPitch[i] += (pitchReference - this.segPitch[i]) * this.pitchGains[i];
         }
 
-        float rollTarget = Mth.clamp(-Mth.wrapDegrees(this.renderYaw - this.renderYawO) * this.rollPerYaw, -this.maxRoll, this.maxRoll);
+        float rollTarget = Math.clamp(-Mth.wrapDegrees(this.renderYaw - this.renderYawO) * this.rollPerYaw, -this.maxRoll, this.maxRoll);
         this.roll += (rollTarget - this.roll) * this.rollEase;
     }
 

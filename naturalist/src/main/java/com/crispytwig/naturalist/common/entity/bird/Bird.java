@@ -102,7 +102,6 @@ public class Bird extends ShoulderRidingEntity implements DyeableAnimal, Followi
         this.moveControl = new FlyingMoveControl<>(this, 10, false);
         this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
         this.setPathfindingMalus(PathType.FIRE, -1.0F);
-        this.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
     public static AttributeSupplier.@NotNull Builder createAttributes() {
@@ -203,7 +202,7 @@ public class Bird extends ShoulderRidingEntity implements DyeableAnimal, Followi
     }
 
     @Override
-    protected boolean canBeABaby() {
+    public boolean canBeABaby() {
         return false;
     }
     //endregion
@@ -247,7 +246,7 @@ public class Bird extends ShoulderRidingEntity implements DyeableAnimal, Followi
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, @NotNull BlockState state, @NotNull BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, @NotNull BlockState state, @NotNull BlockPos pos) {
     }
 
     public boolean isFlying() {
@@ -405,7 +404,7 @@ public class Bird extends ShoulderRidingEntity implements DyeableAnimal, Followi
         this.oFlap = this.flap;
         this.oFlapSpeed = this.flapSpeed;
         this.flapSpeed += (float)(!this.onGround() && !this.isPassenger() ? 4 : -1) * 0.3F;
-        this.flapSpeed = Mth.clamp(this.flapSpeed, 0.0F, 1.0F);
+        this.flapSpeed = Math.clamp(this.flapSpeed, 0.0F, 1.0F);
         if (!this.onGround() && this.flapping < 1.0F) {
             this.flapping = 1.0F;
         }

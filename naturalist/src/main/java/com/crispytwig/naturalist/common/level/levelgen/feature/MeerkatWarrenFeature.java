@@ -47,6 +47,6 @@ public class MeerkatWarrenFeature implements Feature {
     }
 
     private static int offset(RandomSource random) {
-        return Mth.clamp(Mth.floor(random.nextGaussian() * 2.0D), -4, 4);
+        return Math.clamp(Mth.floor(random.nextGaussian() * 2.0D), -4, 4);
     }
 }

@@ -435,12 +435,12 @@ public class Alligator extends NaturalistAnimal implements EggLayingAnimal, Hunt
         boolean grounded = this.onGround() || !this.isInWater();
         float targetPitch = 0.0F;
         if (!grounded && movement.horizontalDistanceSqr() > 1.0E-7D) {
-            targetPitch = Mth.clamp(-((float) (Mth.atan2(movement.y, movement.horizontalDistance()) * Mth.RAD_TO_DEG)), -MAX_SWIM_TILT, MAX_SWIM_TILT);
+            targetPitch = Math.clamp(-((float) (Mth.atan2(movement.y, movement.horizontalDistance()) * Mth.RAD_TO_DEG)), -MAX_SWIM_TILT, MAX_SWIM_TILT);
         }
         this.xBodyRot += (targetPitch - this.xBodyRot) * (grounded ? 0.25F : 0.07F);
 
         float yawStep = Mth.degreesDifference(this.yBodyRotO, this.yBodyRot);
-        float targetRoll = this.isInWater() ? Mth.clamp(-yawStep * ROLL_PER_YAW, -MAX_ROLL, MAX_ROLL) : 0.0F;
+        float targetRoll = this.isInWater() ? Math.clamp(-yawStep * ROLL_PER_YAW, -MAX_ROLL, MAX_ROLL) : 0.0F;
         this.zBodyRot += (targetRoll - this.zBodyRot) * 0.1F;
 
         this.activeChain().tick(this.yBodyRot, this.xBodyRot, targetPitch);

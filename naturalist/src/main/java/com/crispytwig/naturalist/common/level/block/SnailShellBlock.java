@@ -26,7 +26,6 @@ import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -100,8 +99,8 @@ public class SnailShellBlock extends Block implements EntityBlock {
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }
-            SoundType soundType = ((BlockItem) stack.getItem()).getBlock().defaultBlockState().getSoundType();
-            level.playSound(null, pos, soundType.getPlaceSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
+            net.minecraft.world.level.block.sounds.BlockSoundSet soundSet = ((BlockItem) stack.getItem()).getBlock().defaultBlockState().getSounds(level);
+            soundSet.placeSound().ifPresent(sound -> level.playSound(null, pos, sound.value(), SoundSource.BLOCKS, (soundSet.volume() + 1.0F) / 2.0F, soundSet.pitch() * 0.8F));
             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, state));
         }
         return InteractionResult.SUCCESS;

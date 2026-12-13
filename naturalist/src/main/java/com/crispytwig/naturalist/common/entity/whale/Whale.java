@@ -386,7 +386,7 @@ public class Whale extends Animal implements MultipartMob, DataDrivenVariantAnim
                 && (this.isInWater() || movement.lengthSqr() > 0.03D)) {
             targetPitch = -((float) (Mth.atan2(movement.y, movement.horizontalDistance()) * Mth.RAD_TO_DEG));
             float maxTilt = this.isInWater() ? MAX_TILT : BREACH_TILT;
-            targetPitch = Mth.clamp(targetPitch, -maxTilt, maxTilt);
+            targetPitch = Math.clamp(targetPitch, -maxTilt, maxTilt);
         }
         this.xBodyRot += (targetPitch - this.xBodyRot) * (grounded ? 0.25F : 0.07F);
 
@@ -420,7 +420,7 @@ public class Whale extends Animal implements MultipartMob, DataDrivenVariantAnim
         double sz = this.getZ() + forward.z * reach;
         ServerLevel serverLevel = (ServerLevel) this.level();
         serverLevel.sendParticles(ParticleTypes.CLOUD, sx, sy, sz, 14, 0.15D, 0.35D, 0.15D, 0.12D);
-        serverLevel.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, sx, sy, sz, 8, 0.15D, 0.25D, 0.15D, 0.0D);
+        serverLevel.sendParticles(new net.minecraft.core.particles.BubbleColumnUpParticleOptions(0.0F), sx, sy, sz, 8, 0.15D, 0.25D, 0.15D, 0.0D);
         this.playSound(NaturalistSoundEvents.WHALE_BLOWHOLE.get(), 1.2F, 1.0F);
     }
 
@@ -534,7 +534,7 @@ public class Whale extends Animal implements MultipartMob, DataDrivenVariantAnim
                 float pitch = 0.0F;
                 if (Math.abs(dy) > 1.0E-5D || Math.abs(horizontal) > 1.0E-5D) {
                     pitch = (float) -(Mth.atan2(dy, horizontal) * Mth.RAD_TO_DEG);
-                    pitch = Mth.clamp(Mth.wrapDegrees(pitch), -this.maxTurnX, this.maxTurnX);
+                    pitch = Math.clamp(Mth.wrapDegrees(pitch), -this.maxTurnX, this.maxTurnX);
                     this.mob.setXRot(this.rotlerp(this.mob.getXRot(), pitch, 5.0F));
                 }
                 this.mob.zza = Mth.cos(pitch * Mth.DEG_TO_RAD) * speed;

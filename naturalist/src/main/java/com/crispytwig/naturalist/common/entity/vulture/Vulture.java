@@ -112,7 +112,6 @@ public class Vulture extends TamableAnimal implements DataDrivenVariantAnimal, F
         this.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.WATER_BORDER, 16.0F);
-        this.setPathfindingMalus(PathType.COCOA, -1.0F);
         this.setPathfindingMalus(PathType.FENCE, -1.0F);
         this.setPathfindingMalus(PathType.DAMAGING_IN_NEIGHBOR, 0.0F);
         this.setPathfindingMalus(PathType.DAMAGING, 0.0F);
@@ -373,7 +372,7 @@ public class Vulture extends TamableAnimal implements DataDrivenVariantAnimal, F
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, @NotNull BlockState state, @NotNull BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, @NotNull BlockState state, @NotNull BlockPos pos) {
     }
 
     @Override
@@ -412,11 +411,11 @@ public class Vulture extends TamableAnimal implements DataDrivenVariantAnimal, F
     }
 
     @Override
-    public boolean canBeAffected(MobEffectInstance effect) {
+    public boolean addEffect(@NotNull MobEffectInstance effect, net.minecraft.world.entity.Entity source) {
         if (effect.is(MobEffects.HUNGER)) {
             return false;
         }
-        return super.canBeAffected(effect);
+        return super.addEffect(effect, source);
     }
 
     @Override

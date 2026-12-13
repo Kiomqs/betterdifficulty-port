@@ -414,7 +414,7 @@ public class Clam extends WaterAnimal implements VariantBucketable {
     private void launchBurst() {
         this.level().playSound(null, this.getX(), this.getY(), this.getZ(), NaturalistSoundEvents.CLAM_LAUNCH.get(), this.getSoundSource(), 1.0F, 1.0F);
         if (this.level() instanceof ServerLevel server) {
-            server.sendParticles(ParticleTypes.BUBBLE_COLUMN_UP, this.getX(), this.getY() + 0.3D, this.getZ(), 30, 0.4D, 0.2D, 0.4D, 0.1D);
+            server.sendParticles(new net.minecraft.core.particles.BubbleColumnUpParticleOptions(0.0F), this.getX(), this.getY() + 0.3D, this.getZ(), 30, 0.4D, 0.2D, 0.4D, 0.1D);
             server.sendParticles(ParticleTypes.BUBBLE, this.getX(), this.getY() + 0.3D, this.getZ(), 20, 0.4D, 0.2D, 0.4D, 0.05D);
         }
         List<Player> targets = this.level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(1.2D, 0.6D, 1.2D),
