@@ -1,0 +1,18 @@
+{
+  "values": [
+    "naturalist:anglerfish_bucket",
+    "naturalist:bass_bucket",
+    "naturalist:blobfish_bucket",
+    "naturalist:catfish_bucket",
+    "naturalist:clam_bucket",
+    "naturalist:giant_isopod_bucket",
+    "naturalist:great_white_shark_bucket",
+    "naturalist:jellyfish_bucket",
+    "naturalist:manatee_bucket",
+    "naturalist:whale_shark_bucket",
+    "naturalist:piranha_bucket",
+    "naturalist:ray_bucket",
+    "naturalist:seahorse_bucket",
+    "naturalist:starfish_bucket"
+  ]
+}

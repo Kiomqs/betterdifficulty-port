@@ -1,0 +1,48 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "condition": {
+                "type": "minecraft:any_of",
+                "terms": [
+                  "minecraft:tool/can_silk_touch",
+                  {
+                    "type": "minecraft:match_tool",
+                    "predicate": {
+                      "items": "#naturalist:shears"
+                    }
+                  }
+                ]
+              },
+              "modifier": [
+                {
+                  "type": "minecraft:copy_state",
+                  "block": "naturalist:chrysalis",
+                  "properties": [
+                    "age"
+                  ]
+                },
+                {
+                  "type": "minecraft:copy_components",
+                  "include": [
+                    "minecraft:custom_name"
+                  ],
+                  "source": "block_entity"
+                }
+              ],
+              "name": "naturalist:chrysalis"
+            }
+          ]
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "naturalist:blocks/chrysalis"
+}

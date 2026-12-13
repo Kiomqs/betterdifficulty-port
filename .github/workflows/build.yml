@@ -1,7 +1,7 @@
 name: build
 on:
   push:
-    paths-ignore: ['eyaculand/**', '.github/workflows/eyaculand.yml']
+    paths-ignore: ['eyaculand/**', '.github/workflows/eyaculand.yml', 'naturalist/**', '.github/workflows/naturalist.yml']
   workflow_dispatch:
 jobs:
   build:
