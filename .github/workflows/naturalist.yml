@@ -23,6 +23,7 @@ jobs:
         if: always()
         with: { name: jar, path: 'naturalist/build/libs/*.jar' }
       - name: GENSOURCES-TEMP
+        if: always()
         continue-on-error: true
         run: gradle genSources --stacktrace
       - name: PROBE-TEMP
