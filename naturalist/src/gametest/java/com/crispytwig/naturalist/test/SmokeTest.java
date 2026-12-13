@@ -36,27 +36,43 @@ public final class SmokeTest implements FabricClientGameTest {
             }
          }
          check(ids.size() > 40, "expected many naturalist entities, found " + ids.size());
-         int i = 0;
-         for (String id : ids) {
-            server.runCommand("execute at @p positioned ~" + (3 + (i % 8) * 2) + " ~ ~" + ((i / 8) * 3 - 6) + " positioned over world_surface run summon naturalist:" + id);
-            i++;
-         }
-         context.waitTicks(10);
-
+         List<Entity> spawned = new ArrayList<>();
          List<String> missing = new ArrayList<>();
          server.runOnServer(minecraft -> {
             ServerLevel level = minecraft.overworld();
+            ServerPlayer player = minecraft.getPlayerList().getPlayers().get(0);
+            int i = 0;
             for (String id : ids) {
                EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(com.crispytwig.naturalist.Naturalist.location(id));
-               boolean found = false;
-               for (Entity e : level.getAllEntities()) {
-                  if (e.getType() == type) {
-                     found = true;
-                     break;
+               int x = (int) player.getX() + 3 + (i % 8) * 3;
+               int z = (int) player.getZ() + (i / 8) * 4 - 8;
+               int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+               var category = type.getCategory();
+               boolean aquatic = category == net.minecraft.world.entity.MobCategory.WATER_CREATURE || category == net.minecraft.world.entity.MobCategory.WATER_AMBIENT;
+               if (aquatic) {
+                  for (int dx = -2; dx <= 2; dx++) {
+                     for (int dz = -2; dz <= 2; dz++) {
+                        for (int dy = 0; dy <= 3; dy++) {
+                           level.setBlockAndUpdate(new net.minecraft.core.BlockPos(x + dx, y + dy, z + dz), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+                        }
+                     }
                   }
+                  y += 1;
                }
-               if (!found) {
-                  missing.add(id);
+               Entity e = type.spawn(level, new net.minecraft.core.BlockPos(x, y, z), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+               if (e == null) {
+                  missing.add(id + "(spawn returned null)");
+               } else {
+                  spawned.add(e);
+               }
+               i++;
+            }
+         });
+         context.waitTicks(10);
+         server.runOnServer(minecraft -> {
+            for (Entity e : spawned) {
+               if (e.isRemoved()) {
+                  missing.add(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath() + "(removed: " + e.getRemovalReason() + ")");
                }
             }
          });
