@@ -40,7 +40,7 @@ public class NaturalistVariantProvider<T extends Mob & DataDrivenVariantAnimal> 
     @Override
     public void apply(T entity, VariantDef def) {
         if (entity instanceof WaterAnimal || entity instanceof Whale || entity instanceof GreatWhiteShark || entity instanceof BucketableAquaticAnimal) {
-            entity.wasTouchingWater = true;
+            // TODO 26.4: wasTouchingWater removed
         }
 
         if (def.value() instanceof Identifier id) {
