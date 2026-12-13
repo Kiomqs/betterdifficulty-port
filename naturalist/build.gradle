@@ -48,3 +48,13 @@ processResources {
 }
 
 jar { from('LICENSE') { rename { "${it}_Naturalist" } } }
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'naturalist-test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = false
+    }
+}
