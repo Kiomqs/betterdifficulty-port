@@ -34,15 +34,24 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers
       - run: xvfb-run -a -s "-screen 0 1280x720x24" gradle runClientGameTest --stacktrace
         timeout-minutes: 20
-      - name: EXPORT-TEMP
-        if: always()
-        working-directory: .
-        run: |
-          mkdir -p /tmp/out && cp naturalist/build/run/clientGameTest/screenshots/*.png /tmp/out/ || true
-          cp naturalist/build/libs/*.jar /tmp/out/ 2>/dev/null || true
-          cd /tmp/out && git init -q -b ci-output && git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -qm out
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-output
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: capturas, path: naturalist/build/run/clientGameTest/screenshots/ }
+  release:
+    needs: [build, game-test]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: jar, path: dist }
+      - name: Publicar en Releases (tag "naturalist")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la dist
+          gh release delete naturalist --repo "$GITHUB_REPOSITORY" --cleanup-tag -y || true
+          gh release create naturalist dist/*.jar --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Naturalist 2.0.7 para Minecraft 26.4 (port NO oficial)" \
+            --notes "Port no oficial de Naturalist (crispytwig / Starfish Studios) a Minecraft 26.4 con Fabric. Requiere Fabric API. El mod original es de sus autores originales; este port no es oficial ni está respaldado por ellos."
