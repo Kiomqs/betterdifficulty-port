@@ -27,7 +27,7 @@ public final class SmokeTest implements FabricClientGameTest {
          server.runCommand("difficulty normal");
          server.runCommand("gamemode creative @a");
          server.runCommand("time set 6000");
-         server.runCommand("tp @a ~ 120 ~ -90 -25");
+         server.runCommand("execute at @p positioned over world_surface run tp @a ~ ~ ~ -90 15");
          context.waitTicks(40);
 
          List<String> ids = new ArrayList<>();
@@ -81,7 +81,6 @@ public final class SmokeTest implements FabricClientGameTest {
          check(missing.size() <= 6, "too many naturalist entities missing after spawn: " + missing);
 
          context.waitTicks(80); // let the AI run a while
-         server.runCommand("tp @a ~ -20 ~ -90 20");
          context.waitTicks(20);
          context.takeScreenshot("1-wildlife");
 
