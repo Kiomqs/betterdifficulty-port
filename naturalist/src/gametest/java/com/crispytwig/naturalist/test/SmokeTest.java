@@ -24,6 +24,7 @@ public final class SmokeTest implements FabricClientGameTest {
       try (TestSingleplayerContext world = context.worldBuilder().create()) {
          world.getConnection().waitForChunksRender();
          var server = world.getServer();
+         server.runCommand("difficulty normal");
          server.runCommand("gamemode creative @a");
          server.runCommand("time set 6000");
          server.runCommand("tp @a ~ 120 ~ -90 -25");
