@@ -24,7 +24,7 @@ public abstract class MixinTitleScreen extends Screen {
    @Inject(method = "init", at = @At("TAIL"))
    private void eyaculand$addServerButton(CallbackInfo ci) {
       EyaculandConfig config = EyaculandConfig.load();
-      Button button = Button.builder(Component.literal("Jugar en " + config.serverName()), b -> {
+      Button button = Button.builder(Component.literal("" + config.serverName()), b -> {
          ServerData data = new ServerData(config.serverName(), config.serverIp(), ServerData.Type.OTHER);
          ConnectScreen.startConnecting(this, Minecraft.getInstance(), ServerAddress.parseString(config.serverIp()), data, false, null);
       }).bounds(this.width / 2 - 100, this.height / 4 + 24, 200, 20).build();
